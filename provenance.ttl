@@ -328,6 +328,30 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-11-03-capture-path-24> ;
     aiprov:verificationState verif:unverified .
 
+<https://w3id.org/aiprov/prov/claim/check-records-the-answer-not-its-correctness> a aiprov:Claim ;
+    rdfs:label "A check records the answer that was given, not that it was correct: the excerpt hash proves only that this exact excerpt existed when the check was prepared (docs/attributes.md, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/checks-excerpt-hash-only> a aiprov:Claim ;
+    rdfs:label "The excerpt is stored only as its sha256; the quote itself never enters the graph, so a release can carry the graph without the source text (tests/fixtures/check-bad.ttl, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/checks-require-checks-flag> a aiprov:Claim ;
+    rdfs:label "A graph that sets aiprov:requireChecks (init --require-checks / migrate --require-checks) makes validate fail a claim at a human-only rung without any check and refuse its promotion, while graphs without the flag keep their behaviour: open checks fail, missing checks only warn (tests/test_checks.py, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/checks-round-trip-r6> a aiprov:Claim ;
+    rdfs:label "tests/test_checks.py round-trips a check: prepared unanswered by any registered agent, answered once by a registered human, and a promotion to a human-only rung is refused while a check is open or its source has no vendored copy (tests/test_checks.py, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:verificationState verif:ai-confirmed .
+
 <https://w3id.org/aiprov/prov/claim/claim-15-chain-limit> a aiprov:Claim ;
     rdfs:label "The hash chain shows that the file was not changed after the anchor; it does not show that the records are true, and whoever can rewrite file and graph together can forge both."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -472,8 +496,8 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-05-delimitation-limitation-16>,
         <https://w3id.org/aiprov/prov/activity/2026-11-05-external-references-validate-37>,
         <https://w3id.org/aiprov/prov/activity/2026-11-07-rebase-external-references-37>,
-        <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
+        <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
         <https://w3id.org/aiprov/prov/activity/merge-command>,
@@ -627,8 +651,8 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-17-canonical-rungs-11>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-reason-claim-51>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-vendored-property-10>,
-        <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
+        <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension>,
         <https://w3id.org/aiprov/prov/activity/work-span-vs-record-time> ;
     aiprov:contentHash "sha256:16854fccbdb489f9ebb3403cc562ad8aea5018bf23ee4d00814a25b998479366",
@@ -648,8 +672,8 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:b40b54e4fb890abf2d4e3f8c9640628c38ca6057992fbf035ae2ef47dbf689ad",
         "sha256:c3d28fa32a395d26231fabe7672b8b770c78e69e3f2ac3e080dcff2a682e973a",
         "sha256:c529738145a2299b23ab824a8bdd45b2efc58e4712fdb139a197660b77e60a8e",
-        "sha256:ce117e8bc89037147a17523d7cf32208f2cb709850416c45fcf50eb61c1c7d36",
         "sha256:c5b84a596e0fd81ff2b976b54f868805fadef11c006b5ff5af0d18c8f4f4a15f",
+        "sha256:ce117e8bc89037147a17523d7cf32208f2cb709850416c45fcf50eb61c1c7d36",
         "sha256:ec131abe68a739f336203984bf2a0a432cd1b1d13e9403a3b081418318fc0806",
         "sha256:ef2c59cff064708b75e44834ced2a6c0b564ab3105bba06f27054df62dfe3e85",
         "sha256:fb701d0984b0f38dc20b8ae355d87e5a28a6170b8e509c535cc30340a4401f55" ;
@@ -662,15 +686,15 @@ aiprov:verificationState a owl:ObjectProperty ;
         "56c0fcb",
         "5d252c3b1953374fb00804c4ac824a5011aa03ee",
         "5d5f2dc67f3a618b9cd607cdf647de6dbe97b568",
-        "7aee5f2a2249761c35630a8887eef1c4245e4b20",
         "663fbc7eadbf3a8f0b3873eadc11b92ce19c9839",
+        "7aee5f2a2249761c35630a8887eef1c4245e4b20",
         "8b19e9c",
         "9170036",
         "aa04337",
         "ab531da",
         "b956d1d6cc59621cd378e6184021594071a54686",
-        "dafec5fcc08d6b0d60726f9dce3794ff2e485f25",
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
+        "dafec5fcc08d6b0d60726f9dce3794ff2e485f25",
         "ed093ffa9a3eb366e6beb979d5d10451b6d6b9c5",
         "f80a31d",
         "fbddc41" .
@@ -732,6 +756,13 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:filePath "src/aiprov/build_dashboard.py" ;
     aiprov:gitCommit "b956d1d6cc59621cd378e6184021594071a54686",
         "ed093ffa9a3eb366e6beb979d5d10451b6d6b9c5" .
+
+<https://w3id.org/aiprov/prov/entity/check-bad-ttl> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:contentHash "sha256:db2295fd0f6e5b46fa761d9edb37cc3d2c1db35586ce52412d82cd4acb9ce9a2" ;
+    aiprov:filePath "tests/fixtures/check-bad.ttl" ;
+    aiprov:gitCommit "db64d5d" .
 
 <https://w3id.org/aiprov/prov/entity/ci-yml> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -842,16 +873,15 @@ aiprov:verificationState a owl:ObjectProperty ;
 <https://w3id.org/aiprov/prov/entity/provenance-ttl> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-11-11-rebase-role-standin-12>,
+        <https://w3id.org/aiprov/prov/activity/2026-11-12-rebase-delimitation-16>,
         <https://w3id.org/aiprov/prov/activity/2026-11-12-rebase-role-standin-12> ;
     aiprov:contentHash "sha256:3714aa86fdb0b52992a41e11a10f97aa02e4cc9d98092fa1e2a9fd0da743c423",
+        "sha256:9bb475035b20027e0c409b70b657405ef81ad70751fcfc9bde4a6b3c8d59d3d2",
         "sha256:a5b97c271a058c5eecf0d8a445656d030ee5351012bbc5c1dfb8df1e963c14bb" ;
     aiprov:filePath "provenance.ttl" ;
     aiprov:gitCommit "319fae1",
-        "dfe2386" ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-11-12-rebase-delimitation-16> ;
-    aiprov:contentHash "sha256:9bb475035b20027e0c409b70b657405ef81ad70751fcfc9bde4a6b3c8d59d3d2" ;
-    aiprov:filePath "provenance.ttl" ;
-    aiprov:gitCommit "b160d50" .
+        "b160d50",
+        "dfe2386" .
 
 <https://w3id.org/aiprov/prov/entity/provlog-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5,
@@ -877,9 +907,9 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-17-canonical-rungs-11>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-reason-claim-51>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-vendored-property-10>,
-        <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
-        <https://w3id.org/aiprov/prov/activity/2026-11-05-delimitation-limitation-16>,
+        <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5>,
         <https://w3id.org/aiprov/prov/activity/fix-extract-dashboard-import>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
@@ -893,15 +923,14 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:11faa29af4e7625f19cbb7ac4ad0f5773c267d1a49fc769e8b6977d849daa3f8",
         "sha256:179608b0eede8947d1fd5f042d73f8f7301fd44fe9ef7da209709958f82a5876",
         "sha256:18478084d855cdc53c59b6d072cf4f83dcf315c16fa5e1107a3e5cad0915ebd4",
+        "sha256:2b2189f49769be07b907791fdea7d4460159e42a9e90d20a628dcd61622a4c2b",
         "sha256:37fdbaed9a06ffbab67e337b84e02d948341a775db069d2f7a5ed6df47da9c74",
         "sha256:4a44840b70ebe1c0fc646dd5d6818a4b942c0ae1162d9c91e9130cf87b7035bf",
         "sha256:5910b1069d41fbc279ad50e45ba640e3b224fdb4250eb06bd034dd0bb68a728f",
         "sha256:6750664e77d8b94e3db17d802416a14173a65fa25e75390e675ceeb0af967f9d",
         "sha256:6be0ae16980b17a16886103accaeadde1332e99976656c408ac609dbd58746d2",
-        "sha256:81a488a1fd81ed888fe8cc5437bf8c0701a61ed41952a15d55dfa4382cefb703",
-        "sha256:87b905c4a6c792330c1b7e1777574a9f4631e5a795619110d30c0c2b5c3b27d6",
-
         "sha256:7ec15810986a5d6f40184417eba45adb3a90dc91660f82c5419163d4b670f16b",
+        "sha256:81a488a1fd81ed888fe8cc5437bf8c0701a61ed41952a15d55dfa4382cefb703",
         "sha256:87b905c4a6c792330c1b7e1777574a9f4631e5a795619110d30c0c2b5c3b27d6",
         "sha256:8aff191dddee40b28f42e7d8fbc474036d738fd6dd9422e0ed52056223bfc394",
         "sha256:8b723dc5c0a029f5afa1ab4ba5d79523ce30299d7563f08f7cf7d2af026643bb",
@@ -944,6 +973,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
         "d7ce016",
         "dafec5fcc08d6b0d60726f9dce3794ff2e485f25",
+        "db64d5d",
         "dce5ab1",
         "ebd9503",
         "ed093ffa9a3eb366e6beb979d5d10451b6d6b9c5",
@@ -1014,6 +1044,13 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:contentHash "sha256:d43f99647dfe6cb877ff64f27091c4cbb8fffdf267d7772dcae863165f027db8" ;
     aiprov:filePath "tests/test_capture_path.py" ;
     aiprov:gitCommit "56c0fcb" .
+
+<https://w3id.org/aiprov/prov/entity/test_checks-py> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:contentHash "sha256:48073493f119fbfe2178d3dc2108d041a502d5f23b4c8f5e28e51d6633509678" ;
+    aiprov:filePath "tests/test_checks.py" ;
+    aiprov:gitCommit "db64d5d" .
 
 <https://w3id.org/aiprov/prov/entity/test_composite_claims-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -1232,18 +1269,6 @@ verif:source-vendored a aiprov:VerificationState ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-07T04:06:58.302818+01:00"^^xsd:dateTime .
 
-<https://w3id.org/aiprov/prov/activity/2026-11-11-rebase-role-standin-12> a aiprov:Repair ;
-    rdfs:label "Rebase of the role stand-in branch onto main after the composite-claims merge; textual conflicts in provenance.ttl only, both sides kept (issue 12)"@en ;
-    prov:endedAtTime "2026-11-11T00:04:23.739023+01:00"^^xsd:dateTime ;
-    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
-    aiprov:recordedAtTime "2026-11-11T00:04:23.739060+01:00"^^xsd:dateTime .
-
-<https://w3id.org/aiprov/prov/activity/2026-11-12-rebase-role-standin-12> a aiprov:Repair ;
-    rdfs:label "Second rebase of the role stand-in branch onto main after the external-references merge (#12)"@en ;
-    prov:endedAtTime "2026-11-12T14:06:06.547447+01:00"^^xsd:dateTime ;
-    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
-    aiprov:recordedAtTime "2026-11-12T14:06:06.547494+01:00"^^xsd:dateTime ;
-    aiprov:sessionId "thesis-agent-run-1401"^^xsd:string .
 <https://w3id.org/aiprov/prov/activity/2026-11-10-rebase-delimitation-16> a aiprov:Repair ;
     rdfs:label "Rebase of the delimitation branch (issue 16) onto main after the composite-claims merge; conflicts in changelog, schema, validate section, docs and graph, both sides kept"@en ;
     prov:endedAtTime "2026-11-10T23:08:55.922282+01:00"^^xsd:dateTime ;
@@ -1255,6 +1280,12 @@ verif:source-vendored a aiprov:VerificationState ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-10T23:08:55.922317+01:00"^^xsd:dateTime .
 
+<https://w3id.org/aiprov/prov/activity/2026-11-11-rebase-role-standin-12> a aiprov:Repair ;
+    rdfs:label "Rebase of the role stand-in branch onto main after the composite-claims merge; textual conflicts in provenance.ttl only, both sides kept (issue 12)"@en ;
+    prov:endedAtTime "2026-11-11T00:04:23.739023+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-11-11T00:04:23.739060+01:00"^^xsd:dateTime .
+
 <https://w3id.org/aiprov/prov/activity/2026-11-12-rebase-delimitation-16> a aiprov:Repair ;
     rdfs:label "Third rebase of the delimitation branch onto main after the cross-graph reference merge; conflicts in changelog and graph resolved by keeping both sides"@en ;
     prov:endedAtTime "2026-11-12T15:09:22.355325+01:00"^^xsd:dateTime ;
@@ -1262,13 +1293,18 @@ verif:source-vendored a aiprov:VerificationState ;
     aiprov:recordedAtTime "2026-11-12T15:09:22.355366+01:00"^^xsd:dateTime ;
     aiprov:sessionId "thesis-agent-run-1501"^^xsd:string .
 
+<https://w3id.org/aiprov/prov/activity/2026-11-12-rebase-role-standin-12> a aiprov:Repair ;
+    rdfs:label "Second rebase of the role stand-in branch onto main after the external-references merge (#12)"@en ;
+    prov:endedAtTime "2026-11-12T14:06:06.547447+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-11-12T14:06:06.547494+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-run-1401"^^xsd:string .
+
 <https://w3id.org/aiprov/prov/activity/identity-salmon> a aiprov:AuthoringPass ;
     rdfs:label "docs/identity.md: salmon identity, acronym, image brief and the rights of a generated picture (issue 20). Recorded afterwards by claude-opus-5-5 in the same OpenCode session after a model switch; no telemetry recorded"@en ;
     prov:endedAtTime "2026-10-25T21:51:56.831129+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-fable-5-1 .
 
-<https://w3id.org/aiprov/prov/source/provlog-py> a aiprov:Source ;
-    aiprov:filePath "src/aiprov/provlog.py" .
 <https://w3id.org/aiprov/prov/source/AGENTS-md> a aiprov:Source ;
     aiprov:filePath "AGENTS.md" .
 
@@ -1298,9 +1334,6 @@ agent:florian-krebs a aiprov:HumanAgent ;
 
 <https://w3id.org/aiprov/prov/source/provlog-py> a aiprov:Source ;
     aiprov:filePath "src/aiprov/provlog.py" .
-
-<https://w3id.org/aiprov/prov/source/provenance-ttl> a aiprov:Source ;
-    aiprov:filePath "provenance.ttl" .
 
 aiprov:Contribution a owl:Class ;
     rdfs:subClassOf prov:Entity .
@@ -1377,23 +1410,18 @@ aiprov:Contribution a owl:Class ;
     prov:endedAtTime "2026-11-10T15:14:27.636519+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-10T15:14:27.636553+01:00"^^xsd:dateTime .
-<https://w3id.org/aiprov/prov/activity/2026-11-05-delimitation-limitation-16> a aiprov:AuthoringPass ;
-    rdfs:label "Print the delimitation limitation in validate and report (comment round of #16)"@en ;
-    prov:endedAtTime "2026-11-05T04:08:10.826846+01:00"^^xsd:dateTime ;
-    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
-    aiprov:recordedAtTime "2026-11-05T04:08:10.826882+01:00"^^xsd:dateTime .
-
-<https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25> a aiprov:AuthoringPass ;
-    rdfs:label "provlog --version with commit, validate header, validatorVersion on promotions (#25)"@en ;
-    prov:endedAtTime "2026-11-17T12:04:00.098257+01:00"^^xsd:dateTime ;
-    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
-    aiprov:recordedAtTime "2026-11-17T12:04:00.098294+01:00"^^xsd:dateTime .
 
 <https://w3id.org/aiprov/prov/activity/2026-11-17-reason-claim-51> a aiprov:AuthoringPass ;
     rdfs:label "Reason of an activity as a claim with reasonSource (#51)"@en ;
     prov:endedAtTime "2026-11-17T13:04:02.127500+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-17T13:04:02.127540+01:00"^^xsd:dateTime .
+
+<https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25> a aiprov:AuthoringPass ;
+    rdfs:label "provlog --version with commit, validate header, validatorVersion on promotions (#25)"@en ;
+    prov:endedAtTime "2026-11-17T12:04:00.098257+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-11-17T12:04:00.098294+01:00"^^xsd:dateTime .
 
 <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58> a aiprov:AuthoringPass ;
     rdfs:label "History rewrite and repository import (issue 58)"@en ;
@@ -1483,11 +1511,6 @@ aiprov:AIAgent a owl:Class ;
     aiprov:recordedAtTime "2026-10-27T00:00:24.947068+01:00"^^xsd:dateTime ;
     aiprov:sessionId "ses_e88a1446dffef7OPEtKQbHBo4L"^^xsd:string .
 
-verif:ai-confirmed a aiprov:VerificationState ;
-    rdfs:label "AI-confirmed"@en ;
-    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
-    aiprov:ladderPosition 3 .
-
 aiprov:Build a owl:Class ;
     rdfs:comment "Deterministic build/compile/CI activity."@en ;
     rdfs:subClassOf prov:Activity .
@@ -1561,6 +1584,13 @@ aiprov:Source a owl:Class ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-04T00:12:33.691466+01:00"^^xsd:dateTime .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> a aiprov:AuthoringPass ;
+    rdfs:label "Issue 5: checks — vendored R6, requireChecks flag, report section, fixture, docs"@en ;
+    prov:endedAtTime "2026-12-20T23:01:15.529107+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-20T23:01:15.529188+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-run-1601"^^xsd:string .
+
 <https://w3id.org/aiprov/prov/activity/fix-human-only-steps> a aiprov:AuthoringPass ;
     rdfs:label "Fix for issue 18: claim and source refuse human-only verification steps for agents that are not registered humans; promote names a state off the ladder instead of a traceback; six tests"@en ;
     prov:endedAtTime "2026-10-25T17:33:53.685413+01:00"^^xsd:dateTime ;
@@ -1591,6 +1621,11 @@ aiprov:Source a owl:Class ;
         "edit",
         "read",
         "write" .
+
+verif:ai-confirmed a aiprov:VerificationState ;
+    rdfs:label "AI-confirmed"@en ;
+    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
+    aiprov:ladderPosition 3 .
 
 aiprov:VerificationState a owl:Class ;
     rdfs:comment "A rung on the verification ladder. Higher position = stronger check. Rungs at position 5+ are human-only: an AI agent must never grant them."@en .
