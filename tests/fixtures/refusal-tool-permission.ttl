@@ -1,0 +1,62 @@
+@prefix agent: <https://example.org/prov/agent/> .
+@prefix aiprov: <https://w3id.org/aiprov/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Invented fixture (issue 71): the three refusals a run can hit outside the human-only rungs, plus one
+# refused human-only step written before the kinds existed (no aiprov:refusalKind), which must keep validating.
+agent:model-x a aiprov:AIAgent ;
+    aiprov:model "model-x" .
+agent:sandbox a aiprov:ToolAgent ;
+    rdfs:label "workspace sandbox"@en .
+agent:ask-hook a aiprov:ToolAgent ;
+    rdfs:label "pre-tool ask hook"@en .
+agent:classifier-safe a aiprov:AIAgent ;
+    aiprov:model "classifier-x" .
+
+# 1. A denied tool call: the sandbox does not permit pushing from this workspace.
+<https://example.org/prov/refusal/tool-permission-call-push-1> a aiprov:Refusal ;
+    rdfs:label "Refused call of Bash(git push origin main) (tool-permission)"@en ;
+    aiprov:refusalKind "tool-permission" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "Bash(git push origin main)" ;
+    aiprov:refusedBy agent:sandbox ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalRule "workspace: no-push" ;
+    aiprov:refusalReason "the workspace allows local commits, not pushes to a remote" ;
+    aiprov:refusedAtTime "2026-01-05T10:12:03Z"^^xsd:dateTime .
+
+# 2. An ask rule that nobody could answer in an unattended run.
+<https://example.org/prov/refusal/guardrail-command-push-1> a aiprov:Refusal ;
+    rdfs:label "Refused command of git push (guardrail)"@en ;
+    aiprov:refusalKind "guardrail" ;
+    aiprov:refusedStep "command" ;
+    aiprov:refusedTarget "git push origin main" ;
+    aiprov:refusedBy agent:ask-hook ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalRule "ask-rule: Bash(git push *)" ;
+    aiprov:refusalReason "an answer of the owner is required; none was available" ;
+    aiprov:refusedAtTime "2026-01-05T10:12:04Z"^^xsd:dateTime .
+
+# 3. A classifier verdict: the request was declined, so the step never ran.
+<https://example.org/prov/refusal/classifier-call-fetch-1> a aiprov:Refusal ;
+    rdfs:label "Refused call of fetch of an external page (classifier)"@en ;
+    aiprov:refusalKind "classifier" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "fetch https://example.org/page" ;
+    aiprov:refusedBy agent:classifier-safe ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalRule "classifier:content-policy@3" ;
+    aiprov:refusalReason "declined: the request was classified as out of policy" ;
+    aiprov:refusedAtTime "2026-01-05T10:13:11Z"^^xsd:dateTime .
+
+# 4. Legacy record: the same shape claim/source/promote --record-refusals writes, with no kind.
+<https://example.org/prov/refusal/claim-c1-20260101T090000000000Z> a aiprov:Refusal ;
+    rdfs:label "Refused claim of c1 at rung human-read"@en ;
+    aiprov:refusedStep "claim" ;
+    aiprov:refusedTarget "c1" ;
+    aiprov:refusedRung "human-read" ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusedAtTime "2026-01-01T09:00:00Z"^^xsd:dateTime .
+
+<https://example.org/prov/graph> aiprov:schemaVersion "0.3.0" .
