@@ -135,6 +135,50 @@ or `$PROV_ACTOR`) and `aiprov:registeredAtTime`. With `--record-refusals`, a ref
 `promote` writes an `aiprov:Refusal` (`refusedStep`, `refusedTarget`, `refusedRung`, `refusedAgent`,
 `refusedAtTime`); without the flag the graph file is not touched.
 
+## Checks (`aiprov:Check`)
+
+A check records one question about one claim and one section of one source: what a human was shown and what
+they answered (issue 5). Any agent may prepare a check; the answer is a human act. It is the object a
+promotion to a human-only rung previously lacked — the reason `validate` can audit a "yes" instead of only
+counting it.
+
+| Term | Meaning |
+|---|---|
+| `aiprov:checksClaim` | → the claim the question is about |
+| `aiprov:checksSource` | → the source the passage was shown from |
+| `aiprov:locator` | section, page or paragraph of the source |
+| `aiprov:excerptHash` | sha256 of the exact quote that was shown; the quote itself is **not** stored, so a release can carry the graph without the source text |
+| `aiprov:question` | the question as it was put |
+| `aiprov:answer` | `unanswered`, `yes`, `partly` or `no` — written once; `partly` and `no` keep the existing conventions (two claims, contested) |
+| `aiprov:answeredBy` | → the registered `HumanAgent` that answered |
+| `aiprov:answeredAt` | when it was answered |
+| `aiprov:slice` | optional → the issue or document in which the questions were put |
+| `prov:wasGeneratedBy` | the preparation activity (like a claim's `--parent`) |
+| `prov:generatedAtTime`, `prov:wasAttributedTo` | when it was prepared, by which agent |
+
+```
+provlog --base … check --id k1 --claim c1 --source s1 --parent draft-1 \
+        --locator "section 2, paragraph 1" --question "Does it say so?" \
+        --excerpt-file quote.txt --agent model-x
+provlog --base … answer --check k1 --answer yes --agent alice   # humans only, write-once
+```
+
+Rule R6 (validator and `promote`): a promotion to `human-confirmed` or `human-read` requires that every check
+of the claim is answered `yes` by a `HumanAgent` and that its source is vendored (`aiprov:vendoredFile` with
+path and hash, issue 10 — the deprecated rung is never read). A graph that sets the flag
+`aiprov:requireChecks` (`init --require-checks` / `migrate --require-checks`) also demands that such a claim
+HAS checks: `validate` fails a claim at a human-only rung without any check, and `promote` refuses it.
+Without the flag this stays a WARN, so legacy graphs validate unchanged.
+
+`validate` fails a malformed check (without claim, source, excerpt hash, question or answer), an answer by
+anyone but a registered human, and a claim at a human-only rung with a check not answered `yes`; it warns
+about a check whose source has no vendored file and, without the flag, about a human-only claim without any
+check. `report` counts checks, their answer distribution and the median time from preparation to answer.
+
+**Limitation.** The hash proves that this exact excerpt existed when the check was prepared; it does not
+preserve the quote, and a check records the answer that was given, not that it was correct. Reading the
+passage again means opening the source at the locator — the vendored copy is what an audit reads.
+
 ---
 *AI note: drafted with AI assistance, verified against the Anthropic and
 OpenAI usage-object documentation and by test-run of provlog.py; review
