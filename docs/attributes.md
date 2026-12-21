@@ -149,7 +149,7 @@ counting it.
 | `aiprov:locator` | section, page or paragraph of the source |
 | `aiprov:excerptHash` | sha256 of the exact quote that was shown; the quote itself is **not** stored, so a release can carry the graph without the source text |
 | `aiprov:question` | the question as it was put |
-| `aiprov:answer` | `unanswered`, `yes`, `partly` or `no` — written once; `partly` and `no` keep the existing conventions (two claims, contested) |
+| `aiprov:answer` | `unanswered`, `yes`, `partly` or `no` — written once; `partly` and `no` are recorded as the human answered, the follow-up repair (splitting the claim, `contested`) stays outside the check |
 | `aiprov:answeredBy` | → the registered `HumanAgent` that answered |
 | `aiprov:answeredAt` | when it was answered |
 | `aiprov:slice` | optional → the issue or document in which the questions were put |
@@ -165,15 +165,23 @@ provlog --base … answer --check k1 --answer yes --agent alice   # humans only,
 
 Rule R6 (validator and `promote`): a promotion to `human-confirmed` or `human-read` requires that every check
 of the claim is answered `yes` by a `HumanAgent` and that its source is vendored (`aiprov:vendoredFile` with
-path and hash, issue 10 — the deprecated rung is never read). A graph that sets the flag
+path and hash, issue 10; a source still at the deprecated rung `source-vendored` counts as vendored during
+the deprecation period — settle point 1). A graph that sets the flag
 `aiprov:requireChecks` (`init --require-checks` / `migrate --require-checks`) also demands that such a claim
 HAS checks: `validate` fails a claim at a human-only rung without any check, and `promote` refuses it.
 Without the flag this stays a WARN, so legacy graphs validate unchanged.
 
 `validate` fails a malformed check (without claim, source, excerpt hash, question or answer), an answer by
-anyone but a registered human, and a claim at a human-only rung with a check not answered `yes`; it warns
-about a check whose source has no vendored file and, without the flag, about a human-only claim without any
-check. `report` counts checks, their answer distribution and the median time from preparation to answer.
+anyone but a registered human, and — for claims at a human-only rung — checks not answered `yes` and checks
+whose source has no vendored file; it warns about a check whose source has no vendored file elsewhere and,
+without the flag, about a human-only claim without any check. The failing rows escalate into `merge`'s
+intake: a shard that introduces one is rejected. `report` counts checks, their answer distribution and the
+median time from preparation to answer.
+
+Two deliberate deviations from the issue's draft: the answer's attribution uses the dedicated terms
+`aiprov:answeredBy`/`aiprov:answeredAt` (the draft named `prov:wasAttributedTo`, which the preparation
+attribution already occupies on the check), and `check` requires `--parent` (the draft's CLI sketch omits
+it) so that `prov:wasGeneratedBy` names an activity that exists.
 
 **Limitation.** The hash proves that this exact excerpt existed when the check was prepared; it does not
 preserve the quote, and a check records the answer that was given, not that it was correct. Reading the

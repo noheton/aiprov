@@ -275,7 +275,7 @@ aiprov:answeredAt       a owl:DatatypeProperty ; rdfs:domain aiprov:Check ; rdfs
 aiprov:slice            a owl:ObjectProperty ; rdfs:domain aiprov:Check ;
     rdfs:comment "The issue or document in which the questions were put."@en .
 aiprov:requireChecks    a owl:DatatypeProperty ; rdfs:range xsd:boolean ;
-    rdfs:comment "Graph flag, set by `provlog init --require-checks` or `migrate --require-checks`. While set, R6 (issue 5) applies in full: a promotion to a human-only rung requires checks, each answered yes by a human against a vendored source, and validate fails a claim at a human-only rung without any check. Graphs without the flag keep their behaviour: open checks still fail, a human-only claim without checks only warns."@en .
+    rdfs:comment "Graph flag, set by `provlog init --require-checks` or `migrate --require-checks`. While set, R6 (issue 5) applies in full: a promotion to a human-only rung requires checks, each answered yes by a human against a vendored source, and validate fails a claim at a human-only rung without any check. Graphs without the flag keep their behaviour: open or unvendored checks of such claims still fail, a human-only claim without checks only warns."@en .
 aiprov:vendoredFile     a owl:ObjectProperty ; rdfs:domain aiprov:Source ; rdfs:range prov:Entity ;
     rdfs:comment "The stored copy of a source: an entity with aiprov:filePath and aiprov:contentHash (sha256). Says that these bytes were kept, not who checked what; the rung of the source is independent of it (issue 10)."@en .
 aiprov:vendoredAt       a owl:DatatypeProperty ; rdfs:domain aiprov:Source ; rdfs:range xsd:dateTime ;

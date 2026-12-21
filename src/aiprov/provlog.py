@@ -1774,9 +1774,11 @@ def validate_graph(g: Graph) -> int:
         for row in rows:
             print("   ↳", label + ":", row[0])
     # R6 (issue 5): a check is well formed, answered only by a registered human, and a claim at a human-only
-    # rung has every check answered yes by a human against a vendored source. Without the graph's
-    # --require-checks flag a human-only claim without any check only warns (legacy promotions); with it, it fails.
-    badchk, chk_ai, chk_novend, chk_open, chk_missing = [], [], [], [], []
+    # rung has every check answered yes by a human against a vendored source (all states of the claim are
+    # read: a merge can leave a ladder state beside one outside the ladder, e.g. contested). Without the
+    # graph's --require-checks flag a human-only claim without any check only warns (legacy promotions);
+    # with it, it fails.
+    badchk, chk_ai, chk_novend, chk_open, chk_novend_r6, chk_missing = [], [], [], [], [], []
     strict = _require_checks(g)
     for c in g.subjects(RDF.type, AIPROV.Check):
         if not all(next(g.objects(c, pr), None) is not None for pr in (AIPROV.checksClaim, AIPROV.checksSource, AIPROV.excerptHash, AIPROV.question, AIPROV.answer)):
@@ -1788,19 +1790,22 @@ def validate_graph(g: Graph) -> int:
         if not _check_vendored(g, c):
             chk_novend.append((c,))
     for cl in g.subjects(AIPROV.verificationState, None):
-        st = rung_name(next(g.objects(cl, AIPROV.verificationState)))
-        if st in HUMAN_ONLY and (cl, RDF.type, AIPROV.Claim) in g:
-            if not _checks_of(g, cl):
-                chk_missing.append((cl,))
-            else:
-                chk_open.extend((f"{cl} has check {c} not answered yes",) for c in _unsettled_checks(g, cl))
+        if (cl, RDF.type, AIPROV.Claim) not in g or not any(rung_name(s) in HUMAN_ONLY for s in g.objects(cl, AIPROV.verificationState)):
+            continue
+        checks = _checks_of(g, cl)
+        if not checks:
+            chk_missing.append((cl,))
+        else:
+            chk_open.extend((f"{cl} has check {c} not answered yes",) for c in _unsettled_checks(g, cl))
+            chk_novend_r6.extend((f"{cl} has check {c} whose source has no vendored file",) for c in checks if not _check_vendored(g, c))
     print(f"[{'FAIL' if badchk else ' OK '}] checks without claim, source, excerpt hash, question or answer: {len(badchk)}")
     print(f"[{'FAIL' if chk_ai else ' OK '}] checks answered by anyone but a registered human, or with an unknown answer: {len(chk_ai)}")
-    print(f"[{'FAIL' if chk_open else ' OK '}] claims at a human-only rung with a check not answered yes: {len(chk_open)}")
+    print(f"[{'FAIL' if chk_open else ' OK '}] checks of claims at a human-only rung not answered yes: {len(chk_open)}")
+    print(f"[{'FAIL' if chk_novend_r6 else ' OK '}] checks of claims at a human-only rung whose source has no vendored file: {len(chk_novend_r6)}")
     print(f"[{'WARN' if chk_novend else ' OK '}] checks whose source has no vendored file: {len(chk_novend)}")
     print(f"[{('FAIL' if strict else 'WARN') if chk_missing else ' OK '}] claims at a human-only rung without any check: {len(chk_missing)}"
           + ("" if not chk_missing else (" (--require-checks)" if strict else " (set --require-checks to fail these)")))
-    fail += len(badchk) + len(chk_ai) + len(chk_open) + (len(chk_missing) if strict else 0)
+    fail += len(badchk) + len(chk_ai) + len(chk_open) + len(chk_novend_r6) + (len(chk_missing) if strict else 0)
     unversioned = not any(True for _ in g.subjects(AIPROV.schemaVersion, None))
     print(f"[{'WARN' if unversioned else ' OK '}] graph states its schema version"
           + (" (none; run `provlog migrate`)" if unversioned else ""))
@@ -1825,12 +1830,14 @@ def validate_graph(g: Graph) -> int:
                        ("omitted count that is not a non-negative integer", badomit),
                        ("vendored file without path or hash", badvend),
                        ("malformed check", badchk), ("check answered by a non-human", chk_ai),
-                       ("claim at a human-only rung with an open check", chk_open),
-                       ("check whose source has no vendored file", chk_novend),
-                       ("claim at a human-only rung without any check", chk_missing),
+                       ("open check of a claim at a human-only rung", chk_open),
+                       ("unvendored check of a claim at a human-only rung", chk_novend_r6),
                        ("node at the deprecated rung source-vendored", oldrung)):
         for row in rows:
             print("   ↳", kind + ":", row[0])
+    if strict:  # only the FAIL rows escalate into merge's intake: a legacy graph without the flag warns and keeps merging
+        for row in chk_missing:
+            print("   ↳", "claim at a human-only rung without any check" + ":", row[0])
     # History rewrites: the commit map must be hashed, links must point somewhere else, and the head must be linked.
     badrw = []
     for act in g.subjects(RDF.type, AIPROV.HistoryRewrite):
@@ -2386,6 +2393,11 @@ def cmd_promote(a) -> None:
         open_ = _unsettled_checks(g, node)
         if open_:
             sys.exit(f"{a.id} has checks not answered yes: {', '.join(str(c).rsplit('/', 1)[-1] for c in open_)} (R6)")
+        nonhuman = _nonhuman_yes(g, node)
+        if nonhuman:
+            sys.exit(f"{a.id}: check{'s' if len(nonhuman) > 1 else ''} "
+                     f"{', '.join(str(c).rsplit('/', 1)[-1] for c in nonhuman)} not answered by a registered "
+                     f"human; the graph is not in the state its validate reports (R6)")
         if _require_checks(g) and not checks:
             sys.exit(f"{a.id} has no checks and the graph sets --require-checks (R6): prepare one with "
                      f"`provlog check` and let a human answer it before this promotion")
@@ -2475,12 +2487,28 @@ def _unsettled_checks(g: Graph, claim) -> list:
     return [c for c in _checks_of(g, claim) if str(next(g.objects(c, AIPROV.answer), "unanswered")) != "yes"]
 
 
+def _nonhuman_yes(g: Graph, claim) -> list:
+    """Checks of the claim whose 'yes' does not come from a registered HumanAgent — the promote gate
+    re-reads the answer's attribution instead of trusting how the state was written (issue 5, R6)."""
+    out = []
+    for c in _checks_of(g, claim):
+        if str(next(g.objects(c, AIPROV.answer), "unanswered")) != "yes":
+            continue
+        who = next(g.objects(c, AIPROV.answeredBy), None)
+        if who is None or (who, RDF.type, AIPROV.HumanAgent) not in g:
+            out.append(c)
+    return out
+
+
 def _check_vendored(g: Graph, c) -> bool:
     """The check's source has a stored copy: its vendoredFile names an entity with path and hash
-    (issue 10). R6 (issue 5) reads the property, never the deprecated rung."""
+    (issue 10). During the deprecation period a source still at the deprecated rung source-vendored
+    counts as vendored too — settle point 1 of issue 5, so unmigrated graphs need no second rewrite."""
     src = next(g.objects(c, AIPROV.checksSource), None)
     if src is None:
         return False
+    if any(rung_name(st) == "source-vendored" for st in g.objects(src, AIPROV.verificationState)):
+        return True
     return any(any(True for _ in g.objects(ent, AIPROV.filePath))
                and any(True for _ in g.objects(ent, AIPROV.contentHash))
                for ent in g.objects(src, AIPROV.vendoredFile))

@@ -5,7 +5,9 @@ import shutil
 import subprocess
 import sys
 
-from rdflib import PROV, Graph, URIRef
+from rdflib import PROV, RDF, Graph, Namespace, URIRef
+
+AIPROV = Namespace("https://w3id.org/aiprov/ns#")
 
 BASE = "https://example.org/prov/"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -103,8 +105,8 @@ def test_promote_refuses_a_check_whose_source_is_not_vendored(tmp_path):
     r = run(["promote", "--id", "c1", "--to", "human-read", "--agent", "anna"], tmp_path)
     assert r.returncode != 0 and "no vendored copy" in (r.stdout + r.stderr)
     v = run(["validate"], tmp_path)
-    line = [x for x in v.stdout.splitlines() if "source has no vendored file" in x]
-    assert line and line[0].startswith("[WARN]"), v.stdout
+    line = [x for x in v.stdout.splitlines() if x.startswith("[WARN]") and "source has no vendored file" in x]
+    assert line, v.stdout
 
 
 def test_fixture_catches_the_refused_and_malformed_cases(tmp_path):
@@ -116,12 +118,46 @@ def test_fixture_catches_the_refused_and_malformed_cases(tmp_path):
     out = r.stdout + r.stderr
     for expected in ("checks without claim, source, excerpt hash, question or answer: 1",
                      "checks answered by anyone but a registered human, or with an unknown answer: 1",
-                     "claims at a human-only rung with a check not answered yes: 1",
+                     "checks of claims at a human-only rung not answered yes: 1",
+                     "checks of claims at a human-only rung whose source has no vendored file: 0",
                      "checks whose source has no vendored file: 1",
                      "claims at a human-only rung without any check: 0",
                      "check answered by a non-human: https://example.org/prov/check/k-ai",
                      "malformed check: https://example.org/prov/check/k-bad"):
         assert expected in out, out
+
+
+def test_answer_refusal_is_recorded(tmp_path):
+    """`answer --record-refusals` keeps the refused attempt in the graph (aiprov:Refusal, step answer)."""
+    setup(tmp_path)
+    r = run(["answer", "--check", "k1", "--answer", "yes", "--agent", "bot", "--record-refusals"], tmp_path)
+    assert r.returncode != 0
+    g = Graph()
+    g.parse(tmp_path / "provenance.ttl", format="turtle")
+    refusals = list(g.subjects(RDF.type, AIPROV.Refusal))
+    assert refusals
+    assert any(str(next(g.objects(r_, AIPROV.refusedStep), "")) == "answer" for r_ in refusals)
+
+
+def test_a_source_at_the_deprecated_rung_counts_as_vendored(tmp_path):
+    """Settle point 1: R6 reads the vendoredFile property and, during the deprecation period, the old
+    source-vendored rung — an unmigrated graph needs no second rewrite."""
+    setup(tmp_path)
+    g = Graph()
+    g.parse(tmp_path / "provenance.ttl", format="turtle")
+    s1 = URIRef(BASE + "source/s1")
+    g.remove((s1, AIPROV.vendoredFile, None))  # the unmigrated graph has no vendoredFile triples
+    g.remove((s1, AIPROV.verificationState, None))
+    g.add((s1, AIPROV.verificationState, URIRef(BASE + "verification/source-vendored")))
+    g.serialize(tmp_path / "provenance.ttl", format="turtle")
+    assert run(["answer", "--check", "k1", "--answer", "yes", "--agent", "anna"], tmp_path).returncode == 0
+    r = run(["promote", "--id", "c1", "--to", "human-read", "--agent", "anna"], tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr   # the rung is the vendoring evidence during migration
+    v = run(["validate"], tmp_path)
+    line = [x for x in v.stdout.splitlines() if "source has no vendored file" in x]
+    assert line and line[0].startswith("[ OK ]"), v.stdout
+    old = [x for x in v.stdout.splitlines() if "deprecated rung source-vendored" in x]
+    assert old and old[0].startswith("[WARN]"), v.stdout
 
 
 def test_report_counts_checks_and_the_median_span(tmp_path):
