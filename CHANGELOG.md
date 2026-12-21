@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Breaking (issue 48): the rungs `human-confirmed` and `human-read` are merged into one human-only rung `human-verified` (position 5). The old names and `lit-read` stay accepted as aliases. A new promotion to the rung records `aiprov:checkDepth` (`spot-check` or `full-read`), given with `promote --check-depth`; it is required, a legacy rung name implies it (human-confirmed: spot-check, human-read and lit-read: full-read). Needs a minor bump with a migration note; existing graphs keep reading.
 - Schema (issue 71): refusals of every gate. `aiprov:refusalKind` (scheme `aiprov:RefusalKinds`: `human-only-rung`,
   `tool-permission`, `guardrail`, `classifier`), `aiprov:refusedBy` (the gate), `aiprov:refusalRule`,
   `aiprov:refusalReason`. `provlog refusal` writes a denied tool call, an ask-rule stop or a classifier verdict;

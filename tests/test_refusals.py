@@ -149,7 +149,7 @@ def test_refusal_command_records_a_human_only_rung_too(tmp_path):
     g = load(ttl)
     node = next(iter(one(g, "refused-promote")), None)
     assert node is not None
-    assert str(g.value(node, AIPROV.refusedRung)) == "human-read"      # the legacy alias normalizes
+    assert str(g.value(node, AIPROV.refusedRung)) == "human-verified"  # the legacy alias normalizes
     assert str(g.value(node, AIPROV.refusalKind)) == "human-only-rung"
     assert run(["validate"], tmp_path).returncode == 0
 
