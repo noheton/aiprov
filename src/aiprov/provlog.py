@@ -2246,7 +2246,7 @@ LADDER = ["unverified", "needs-research", "reference-resolved", "ai-confirmed",
 HUMAN_ONLY = {"human-confirmed", "human-read"}
 # Refusal kinds (issue 71): which gate refused. `human-only-rung` is what a refusal meant before the kinds existed.
 REFUSAL_KINDS = ("human-only-rung", "tool-permission", "guardrail", "classifier")
-HUMAN_ONLY_STEPS = ("claim", "source", "promote")
+HUMAN_ONLY_STEPS = ("claim", "source", "promote", "answer")
 # Legacy rung names normalize to canonical ones (fair2r lit-*; early aiprov)
 RUNG_ALIASES = {"retrieved": "reference-resolved",
                 "lit-retrieved": "reference-resolved",

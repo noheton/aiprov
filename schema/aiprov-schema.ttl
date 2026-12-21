@@ -41,9 +41,9 @@ aiprov:registeredAtTime a owl:DatatypeProperty ; rdfs:domain aiprov:HumanAgent ;
 
 aiprov:Refusal          a owl:Class ; rdfs:subClassOf prov:Entity ;
     rdfs:label "Refusal"@en ;
-    rdfs:comment "A step a gate refused: a human-only rung (claim, source, promote, written with --record-refusals), or — since issue 71 — a denied tool call, a guardrail rule or a classifier verdict (written with `provlog refusal`)."@en .
+    rdfs:comment "A step a gate refused: a human-only rung (claim, source, promote, answer, written with --record-refusals), or — since issue 71 — a denied tool call, a guardrail rule or a classifier verdict (written with `provlog refusal`)."@en .
 aiprov:refusedStep      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
-    rdfs:comment "The refused step: claim, source or promote for a human-only rung, call for a denied tool call, otherwise the one-token name the gate uses (command, write, push)."@en .
+    rdfs:comment "The refused step: claim, source, promote or answer for a human-only rung, call for a denied tool call, otherwise the one-token name the gate uses (command, write, push)."@en .
 aiprov:refusedTarget    a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
     rdfs:comment "The id of the claim or source the step was about, or what the denied call was aimed at, as the gate reported it."@en .
 aiprov:refusedRung      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
@@ -64,7 +64,7 @@ aiprov:RefusalKinds     a skos:ConceptScheme ;
     rdfs:comment "The kinds aiprov:refusalKind takes (issue 71)."@en .
 aiprov:refusalKind-human-only-rung a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
     skos:prefLabel "human-only rung"@en ;
-    rdfs:comment "An agent tried to grant a rung only a registered person may grant (claim, source, promote)."@en .
+    rdfs:comment "An agent tried to grant a rung only a registered person may grant (claim, source, promote, answer)."@en .
 aiprov:refusalKind-tool-permission a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
     skos:prefLabel "tool permission"@en ;
     rdfs:comment "A sandbox, an allow-list or a permission prompt denied the call before it ran."@en .

@@ -137,6 +137,10 @@ def test_answer_refusal_is_recorded(tmp_path):
     refusals = list(g.subjects(RDF.type, AIPROV.Refusal))
     assert refusals
     assert any(str(next(g.objects(r_, AIPROV.refusedStep), "")) == "answer" for r_ in refusals)
+    # and the recorded refusal validates: `answer` is one of the human-only steps (issue 5, 71)
+    v = run(["validate"], tmp_path)
+    assert v.returncode == 0, v.stdout + v.stderr
+    assert not [x for x in v.stdout.splitlines() if x.startswith("[FAIL]")], v.stdout
 
 
 def test_a_source_at_the_deprecated_rung_counts_as_vendored(tmp_path):

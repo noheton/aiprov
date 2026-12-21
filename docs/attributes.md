@@ -145,7 +145,7 @@ A refusal records a step that a gate stopped before it happened. It is an entity
 | Term | Meaning |
 |---|---|
 | `aiprov:refusalKind` | Which gate refused: `human-only-rung`, `tool-permission`, `guardrail`, `classifier` (scheme `aiprov:RefusalKinds`). A refusal without a kind reads as `human-only-rung`, which is what every refusal meant before the kinds existed |
-| `aiprov:refusedStep` | The refused step: `claim`, `source`, `promote` for a human-only rung, `call` for a denied tool call, otherwise the one-token name the gate uses (`command`, `write`), … |
+| `aiprov:refusedStep` | The refused step: `claim`, `source`, `promote` or `answer` for a human-only rung, `call` for a denied tool call, otherwise the one-token name the gate uses (`command`, `write`), … |
 | `aiprov:refusedTarget` | The claim/source id, or what the denied call was aimed at, as the gate reported it |
 | `aiprov:refusedRung` | Only with kind `human-only-rung`: the rung that was requested |
 | `aiprov:refusedBy` | The gate: a registered `ToolAgent` (sandbox, hook, policy engine), an `AIAgent` (classifier) or a `HumanAgent`. Required for every kind except `human-only-rung` |
