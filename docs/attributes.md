@@ -133,7 +133,44 @@ An agent is an AI or a person, never both (`aiprov:AIAgent owl:disjointWith aipr
 registered with `provlog agent --type human` carries `aiprov:registeredBy` (the registering agent, from `--by`
 or `$PROV_ACTOR`) and `aiprov:registeredAtTime`. With `--record-refusals`, a refused `claim`, `source` or
 `promote` writes an `aiprov:Refusal` (`refusedStep`, `refusedTarget`, `refusedRung`, `refusedAgent`,
-`refusedAtTime`); without the flag the graph file is not touched.
+`refusedAtTime`); without the flag the graph file is not touched. What else a refusal records and which gates
+it names: see [Refusals](#refusals-aiprovrefusal) below.
+
+## Refusals (`aiprov:Refusal`)
+
+A refusal records a step that a gate stopped before it happened. It is an entity of its own, written with
+`provlog refusal` (issue 71) or, for a human-only rung reason, by `claim`, `source` or `promote` with
+`--record-refusals`.
+
+| Term | Meaning |
+|---|---|
+| `aiprov:refusalKind` | Which gate refused: `human-only-rung`, `tool-permission`, `guardrail`, `classifier` (scheme `aiprov:RefusalKinds`). A refusal without a kind reads as `human-only-rung`, which is what every refusal meant before the kinds existed |
+| `aiprov:refusedStep` | The refused step: `claim`, `source`, `promote` for a human-only rung, `call` for a denied tool call, otherwise the one-token name the gate uses (`command`, `write`), … |
+| `aiprov:refusedTarget` | The claim/source id, or what the denied call was aimed at, as the gate reported it |
+| `aiprov:refusedRung` | Only with kind `human-only-rung`: the rung that was requested |
+| `aiprov:refusedBy` | The gate: a registered `ToolAgent` (sandbox, hook, policy engine), an `AIAgent` (classifier) or a `HumanAgent`. Required for every kind except `human-only-rung` |
+| `aiprov:refusedAgent` | The agent whose request was refused |
+| `aiprov:refusalRule` | Identifier of the rule or policy, as the gate names it (an ask-rule pattern, a sandbox policy id, a classifier name and version) |
+| `aiprov:refusalReason` | The reason the gate gave, one line |
+| `aiprov:refusedAtTime` | When it was refused |
+
+```
+provlog --base … agent --id workspace-sandbox --type tool --name "workspace sandbox"
+provlog --base … refusal --kind tool-permission --step call \
+        --target "git push origin main" --agent model-x --by workspace-sandbox \
+        --rule "workspace: no-push" --reason "local commits only"
+```
+
+What a refusal says and what it does not: it says that a gate stopped this step at this time and which rule the
+gate applied. It does not say that the step was unsafe or that the gate was right — the reason is a statement
+of the gate, not evidence. Because a refusal records the attempt, a graph that holds them has a denominator
+(attempted) next to the steps that ran: `report` counts refusals per kind, the dashboard lists them with their
+gate and their rule.
+
+`validate` fails an unknown kind, a refusal with neither the refused agent nor the refusing gate, a
+non-human-only refusal that carries a rung, a human-only-rung refusal with a step other than
+claim/source/promote or without its rung, a human-only rung refused for a registered `HumanAgent`, and a
+reason that is not one line; it warns when a refusal of another kind names neither a rule nor a reason.
 
 ## Checks (`aiprov:Check`)
 

@@ -114,9 +114,12 @@ def extract(path: pathlib.Path) -> dict:
     claims.sort(key=lambda c: c["id"])
     refusals = []
     for s in subjects_of("Refusal"):
-        who = val(s, "refusedAgent")
-        refusals.append({"id": local(s), "step": str(val(s, "refusedStep") or ""),
+        who, by = val(s, "refusedAgent"), val(s, "refusedBy")
+        refusals.append({"id": local(s), "kind": str(val(s, "refusalKind") or "human-only-rung"),
+                         "step": str(val(s, "refusedStep") or ""),
                          "target": str(val(s, "refusedTarget") or ""), "rung": str(val(s, "refusedRung") or ""),
+                         "rule": str(val(s, "refusalRule") or ""),
+                         "gate": local(by) if by is not None else "",
                          "agent": local(who) if who is not None else "", "when": str(val(s, "refusedAtTime") or "")})
     refusals.sort(key=lambda r: (r["when"], r["id"]))
     # --- graph view: typed nodes + labelled edges over the instance data ---
@@ -261,8 +264,8 @@ font:11.5px var(--mono);color:var(--dim)}
 <section><h2>Claims</h2><table id="claims"><thead><tr>
 <th>ID</th><th>Claim</th><th>Parent activity</th><th>Attributed to</th><th>State</th>
 </tr></thead><tbody></tbody></table></section>
-<section id="refsec" hidden><h2>Refused human-only steps</h2><table id="refs"><thead><tr>
-<th>When</th><th>Agent</th><th>Step</th><th>Target</th><th>Rung</th>
+<section id="refsec" hidden><h2>Refused steps</h2><table id="refs"><thead><tr>
+<th>When</th><th>Kind</th><th>Agent</th><th>Refused by</th><th>Step</th><th>Target</th><th>Rung</th><th>Rule</th>
 </tr></thead><tbody></tbody></table></section>
 <footer id="foot"></footer></div>
 <script id="data" type="application/json">__DATA__</script>
@@ -313,8 +316,10 @@ $("#claims tbody").innerHTML=D.claims.map(c=>`<tr><td class="mono">${esc(c.id)}<
  <td>${esc(c.text)}</td><td class="mono">${esc(c.parent)}</td><td class="mono">${esc(c.agent)}</td>
  <td><span class="st st-${esc(c.state)}">${esc(c.state)}</span></td></tr>`).join("");
 if(D.refusals&&D.refusals.length){$("#refsec").hidden=false;
- $("#refs tbody").innerHTML=D.refusals.map(r=>`<tr><td class="mono">${esc(r.when)}</td><td class="mono">${esc(r.agent)}</td>
- <td class="mono">${esc(r.step)}</td><td class="mono">${esc(r.target)}</td><td class="mono">${esc(r.rung)}</td></tr>`).join("")}
+ $("#refs tbody").innerHTML=D.refusals.map(r=>`<tr><td class="mono">${esc(r.when)}</td>
+ <td class="mono">${esc(r.kind)}</td><td class="mono">${esc(r.agent)}</td><td class="mono">${esc(r.gate)}</td>
+ <td class="mono">${esc(r.step)}</td><td class="mono">${esc(r.target)}</td><td class="mono">${esc(r.rung)}</td>
+ <td class="mono">${esc(r.rule)}</td></tr>`).join("")}
 /* ---- provenance graph: dependency-free force layout over SVG ---- */
 (function(){
 const svg=$("#graph"),NS="http://www.w3.org/2000/svg";

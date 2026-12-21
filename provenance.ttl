@@ -466,6 +466,24 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-11-10-rebase-delimitation-16> ;
     aiprov:verificationState verif:unverified .
 
+<https://w3id.org/aiprov/prov/claim/refusal-fixture-covers-the-kinds> a aiprov:Claim ;
+    rdfs:label "tests/fixtures/refusal-tool-permission.ttl (a denied call, an ask rule, a classifier verdict and one record without a kind) passes provlog validate, and tests/fixtures/refusal-bad.ttl fails with one message per malformed case (issue 71)."@en ;
+    prov:wasAttributedTo agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/refusal-kind-legacy-reading> a aiprov:Claim ;
+    rdfs:label "A refusal without aiprov:refusalKind is read as human-only-rung, so graphs written before the change validate unchanged (tests/test_refusals.py, issue 71)."@en ;
+    prov:wasAttributedTo agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/refusal-kind-says-what-not-whether-unsafe> a aiprov:Claim ;
+    rdfs:label "The refusal kinds say which gate stopped a step, not whether the step was unsafe: aiprov:refusalReason is a statement of the gate, so a graph with refusals has a denominator next to the steps that ran: it does not make the gate right (issue 71)."@en ;
+    prov:wasAttributedTo agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    aiprov:verificationState verif:unverified .
+
 <https://w3id.org/aiprov/prov/claim/session-types-legacy-unchanged> a aiprov:Claim ;
     rdfs:label "Graphs that do not use dcterms:isPartOf on an activity validate and report exactly as before the session change (checked by test_legacy_graph_without_sessions_is_unchanged and by the existing 36 tests, which pass unchanged)."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -501,7 +519,8 @@ aiprov:verificationState a owl:ObjectProperty ;
 <https://w3id.org/aiprov/prov/entity/CHANGELOG-md> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5,
         agent:claude-opus-alias,
-        agent:claude-sonnet-5-5 ;
+        agent:claude-sonnet-5-5,
+        agent:claude-via-gateway ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-fix-21-unregistered-agents>,
         <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version>,
         <https://w3id.org/aiprov/prov/activity/2026-10-31-issue22-agent-types>,
@@ -516,6 +535,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-07-rebase-external-references-37>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
@@ -555,6 +575,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "04918ce298b60d3286e7f2348b92648f811d2560",
         "07d9604",
         "1562fed",
+        "1dbfda6",
         "1ddf1a3",
         "2129332",
         "56c0fcb",
@@ -660,7 +681,8 @@ aiprov:verificationState a owl:ObjectProperty ;
 
 <https://w3id.org/aiprov/prov/entity/aiprov-schema-ttl> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-alias,
-        agent:claude-sonnet-5-5 ;
+        agent:claude-sonnet-5-5,
+        agent:claude-via-gateway ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version>,
         <https://w3id.org/aiprov/prov/activity/2026-10-30-multi-model-answers>,
         <https://w3id.org/aiprov/prov/activity/2026-10-30-session-types>,
@@ -678,6 +700,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-17-vendored-property-10>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension>,
         <https://w3id.org/aiprov/prov/activity/work-span-vs-record-time> ;
@@ -709,6 +732,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "src/aiprov/aiprov-schema.ttl" ;
     aiprov:gitCommit "00c7f1a",
         "090fc8a",
+        "1dbfda6",
         "3a88ea441dea512e278215e48b6ec15bb4c8f88c",
         "545e24ed12f5fdc9ed7840c8880f03fbc34b4429",
         "56c0fcb",
@@ -739,7 +763,8 @@ aiprov:verificationState a owl:ObjectProperty ;
         "8db44e71a3759ec7844720ca1fdaecd1dfe5ef12" .
 
 <https://w3id.org/aiprov/prov/entity/attributes-md> a aiprov:Artefact ;
-    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5,
+        agent:claude-via-gateway ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-session-types>,
         <https://w3id.org/aiprov/prov/activity/2026-11-03-composite-claims-36>,
         <https://w3id.org/aiprov/prov/activity/2026-11-03-external-references-37>,
@@ -747,6 +772,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-04-bulk-telemetry-15>,
         <https://w3id.org/aiprov/prov/activity/2026-11-07-rebase-external-references-37>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-reason-claim-51>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension> ;
     aiprov:contentHash "sha256:0e9154bcd1bc86424166e838342a3eca17816cba031e45980be545a38905e6e3",
@@ -760,6 +786,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:fa4932ad11c58a7a16eeb2ec0abbec02ff43fcf8a9766d423009a818e185178e" ;
     aiprov:filePath "docs/attributes.md" ;
     aiprov:gitCommit "090fc8a",
+        "1dbfda6",
         "5d252c3b1953374fb00804c4ac824a5011aa03ee",
         "5d5f2dc67f3a618b9cd607cdf647de6dbe97b568",
         "663fbc7eadbf3a8f0b3873eadc11b92ce19c9839",
@@ -780,13 +807,16 @@ aiprov:verificationState a owl:ObjectProperty ;
         "93238e02cd80e8b026f7c1dc59202393be3e7d61" .
 
 <https://w3id.org/aiprov/prov/entity/build_dashboard-py> a aiprov:Artefact ;
-    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5,
+        agent:claude-via-gateway ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version>,
-        <https://w3id.org/aiprov/prov/activity/2026-10-31-issue22-agent-types> ;
+        <https://w3id.org/aiprov/prov/activity/2026-10-31-issue22-agent-types>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
     aiprov:contentHash "sha256:1d8014b65fa98aacbeba4cd63acd74fce9982573f68d2ff1d175da1d0ba964b6",
         "sha256:763d18ed41acb9fd434ce16107ae6782fac7da04225a0fc82c5628ceb2399feb" ;
     aiprov:filePath "src/aiprov/build_dashboard.py" ;
-    aiprov:gitCommit "b956d1d6cc59621cd378e6184021594071a54686",
+    aiprov:gitCommit "1dbfda6",
+        "b956d1d6cc59621cd378e6184021594071a54686",
         "ed093ffa9a3eb366e6beb979d5d10451b6d6b9c5" .
 
 <https://w3id.org/aiprov/prov/entity/check-bad-ttl> a aiprov:Artefact ;
@@ -921,7 +951,8 @@ aiprov:verificationState a owl:ObjectProperty ;
 <https://w3id.org/aiprov/prov/entity/provlog-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5,
         agent:claude-opus-alias,
-        agent:claude-sonnet-5-5 ;
+        agent:claude-sonnet-5-5,
+        agent:claude-via-gateway ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-fix-21-unregistered-agents>,
         <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version>,
         <https://w3id.org/aiprov/prov/activity/2026-10-30-multi-model-answers>,
@@ -944,6 +975,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-17-vendored-property-10>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/fix-extract-dashboard-import>,
@@ -992,6 +1024,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "07d9604",
         "090fc8a",
         "1562fed",
+        "1dbfda6",
         "1ddf1a3",
         "3a88ea441dea512e278215e48b6ec15bb4c8f88c",
         "545e24ed12f5fdc9ed7840c8880f03fbc34b4429",
@@ -1033,6 +1066,18 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:contentHash "sha256:15e149cbbcb18ea48e1541a1ed9b5b4c500086c4184755ced1ab51fb5c25a52a" ;
     aiprov:filePath "pyproject.toml" ;
     aiprov:gitCommit "a51b275" .
+
+<https://w3id.org/aiprov/prov/entity/refusal-bad-ttl> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    aiprov:filePath "tests/fixtures/refusal-bad.ttl" ;
+    aiprov:gitCommit "1dbfda6" .
+
+<https://w3id.org/aiprov/prov/entity/refusal-tool-permission-ttl> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    aiprov:filePath "tests/fixtures/refusal-tool-permission.ttl" ;
+    aiprov:gitCommit "1dbfda6" .
 
 <https://w3id.org/aiprov/prov/entity/schema-change-md> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5 ;
@@ -1206,6 +1251,12 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:filePath "tests/test_reason_claims.py" ;
     aiprov:gitCommit "663fbc7eadbf3a8f0b3873eadc11b92ce19c9839" .
 
+<https://w3id.org/aiprov/prov/entity/test_refusals-py> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    aiprov:filePath "tests/test_refusals.py" ;
+    aiprov:gitCommit "1dbfda6" .
+
 <https://w3id.org/aiprov/prov/entity/test_registered_agents-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-fix-21-unregistered-agents> ;
@@ -1369,10 +1420,6 @@ aiprov:HumanAgent a owl:Class ;
     prov:endedAtTime "2026-10-25T23:20:33.824517+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-opus-5-5 .
 
-agent:florian-krebs a aiprov:HumanAgent ;
-    foaf:name "Florian Krebs" ;
-    aiprov:orcid "0000-0001-6033-801X"^^xsd:anyURI .
-
 <https://w3id.org/aiprov/prov/source/provlog-py> a aiprov:Source ;
     aiprov:filePath "src/aiprov/provlog.py" .
 
@@ -1422,6 +1469,10 @@ aiprov:Contribution a owl:Class ;
     rdfs:label "Social preview checked against GitHub's repository card template (safe area 80 px): it fitted; the block was centred in the safe area and the margin made a constant of the script; no telemetry recorded"@en ;
     prov:endedAtTime "2026-10-25T22:06:57.329199+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-opus-5-5 .
+
+agent:florian-krebs a aiprov:HumanAgent ;
+    foaf:name "Florian Krebs" ;
+    aiprov:orcid "0000-0001-6033-801X"^^xsd:anyURI .
 
 <https://w3id.org/aiprov/prov/source/CHANGELOG-md> a aiprov:Source ;
     aiprov:filePath "CHANGELOG.md" .
@@ -1500,11 +1551,6 @@ aiprov:Contribution a owl:Class ;
     prov:endedAtTime "2026-10-25T23:00:16.337775+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-opus-5-5 .
 
-aiprov:AIAgent a owl:Class ;
-    rdfs:label "AI agent"@en ;
-    rdfs:comment "An LLM- or ML-driven agent participating in artefact production."@en ;
-    rdfs:subClassOf prov:SoftwareAgent .
-
 <https://w3id.org/aiprov/prov/activity/2026-10-30-fix-21-unregistered-agents> a aiprov:Repair ;
     rdfs:label "Refuse unregistered agents in log, claim, source, promote; validate and merge fail on them (issue 21)"@en ;
     prov:endedAtTime "2026-10-30T12:49:08.975657+01:00"^^xsd:dateTime ;
@@ -1551,6 +1597,11 @@ aiprov:AIAgent a owl:Class ;
     prov:wasAssociatedWith agent:claude-opus-alias ;
     aiprov:recordedAtTime "2026-10-27T00:00:24.947068+01:00"^^xsd:dateTime ;
     aiprov:sessionId "ses_e88a1446dffef7OPEtKQbHBo4L"^^xsd:string .
+
+aiprov:AIAgent a owl:Class ;
+    rdfs:label "AI agent"@en ;
+    rdfs:comment "An LLM- or ML-driven agent participating in artefact production."@en ;
+    rdfs:subClassOf prov:SoftwareAgent .
 
 aiprov:Build a owl:Class ;
     rdfs:comment "Deterministic build/compile/CI activity."@en ;
@@ -1642,6 +1693,11 @@ aiprov:Source a owl:Class ;
     prov:endedAtTime "2026-10-25T21:51:57.015937+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-opus-5-5 .
 
+verif:ai-confirmed a aiprov:VerificationState ;
+    rdfs:label "AI-confirmed"@en ;
+    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
+    aiprov:ladderPosition 3 .
+
 <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version> a aiprov:AuthoringPass ;
     rdfs:label "provlog migrate, schema version in the graph, dashboard reads every version (#42)"@en ;
     prov:endedAtTime "2026-10-30T23:23:42.827356+01:00"^^xsd:dateTime ;
@@ -1673,6 +1729,18 @@ aiprov:VerificationState a owl:Class ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-03T05:14:08.190711+01:00"^^xsd:dateTime .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> a aiprov:AuthoringPass ;
+    rdfs:label "Refusals of every gate: kinds, gate, rule, reason (issue 71)"@en ;
+    prov:endedAtTime "2026-12-20T18:11:54.258747+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-via-gateway ;
+    aiprov:capturePath aiprov:capturePath-self-report ;
+    aiprov:recordedAtTime "2026-12-20T18:11:54.258842+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "644a9603-3b68-4358-a20a-187c5562e84e"^^xsd:string ;
+    aiprov:usedTool "bash",
+        "edit",
+        "read",
+        "write" .
+
 <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> a aiprov:AuthoringPass ;
     rdfs:label "Issue 5 review fixes: R6 re-reads the answer's human and all claim states, vendored fallback to the deprecated rung, merge intake, labels, docs"@en ;
     prov:endedAtTime "2026-12-21T02:20:31.615713+01:00"^^xsd:dateTime ;
@@ -1680,14 +1748,14 @@ aiprov:VerificationState a owl:Class ;
     aiprov:recordedAtTime "2026-12-21T02:20:31.615803+01:00"^^xsd:dateTime ;
     aiprov:sessionId "thesis-agent-run-1602"^^xsd:string .
 
-verif:ai-confirmed a aiprov:VerificationState ;
-    rdfs:label "AI-confirmed"@en ;
-    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
-    aiprov:ladderPosition 3 .
-
 aiprov:Repair a owl:Class ;
     rdfs:comment "Fixes a structural defect in the graph itself (e.g. backfilled parent)."@en ;
     rdfs:subClassOf prov:Activity .
+
+agent:claude-via-gateway a aiprov:AIAgent ;
+    prov:actedOnBehalfOf agent:florian-krebs ;
+    foaf:name "Claude (dispatched through the owner's gateway; served model not established)" ;
+    aiprov:provider "gateway alias"^^xsd:string .
 
 aiprov:AuthoringPass a owl:Class ;
     rdfs:comment "AI or human produces/edits an artefact."@en ;

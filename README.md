@@ -35,10 +35,12 @@ aiprov-dashboard provenance.ttl -o dashboard.html
 Two invariants are enforced by `validate`: **no parentless claim**, and **human-only rungs**
 (`human-confirmed`, `human-read`) are never granted by an AI agent. An agent is an AI or a person, never both:
 `agent --type human` refuses an id that is an `AIAgent`, and `validate` fails a node typed as both. The check trusts
-the registration, so a registered person leaves a trace (`aiprov:registeredBy`); `--record-refusals` also keeps refused
-steps. A `check` records what a human was asked about a claim and one section of a source and how they answered
-(the quote itself is never stored, only its hash); a promotion to a human-only rung needs every check answered
-`yes` against a vendored source, and a graph that sets `--require-checks` demands checks at all.
+the registration, so a registered person leaves a trace (`aiprov:registeredBy`); `--record-refusals` also keeps
+refused steps, and `provlog refusal` records what a sandbox, an ask rule or a classifier refused
+(`tool-permission`, `guardrail`, `classifier`) with the gate, the rule and the reason. A `check` records what a
+human was asked about a claim and one section of a source and how they answered (the quote itself is never stored,
+only its hash); a promotion to a human-only rung needs every check answered `yes` against a vendored source, and
+a graph that sets `--require-checks` demands checks at all.
 
 ## Layout
 `schema/` vocabulary · `src/aiprov/` CLI · `docs/attributes.md` attribute catalogue ·

@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Schema (issue 71): refusals of every gate. `aiprov:refusalKind` (scheme `aiprov:RefusalKinds`: `human-only-rung`,
+  `tool-permission`, `guardrail`, `classifier`), `aiprov:refusedBy` (the gate), `aiprov:refusalRule`,
+  `aiprov:refusalReason`. `provlog refusal` writes a denied tool call, an ask-rule stop or a classifier verdict;
+  `claim`, `source` and `promote` keep `--record-refusals` and now also write the kind. `validate` fails an unknown
+  kind, a refusal with neither the refused agent nor the gate, a non-human-only refusal that carries a rung, a
+  human-only-rung refusal with a step other than claim/source/promote or without its rung, a human-only rung refused
+  for a registered human, and a multi-line reason; `report` and the dashboard show the refusals per kind. Additive: a
+  refusal without a kind reads as `human-only-rung`, so graphs written before the change validate unchanged;
+  the migration step is the vocabulary refresh, the version bump belongs to the release.
 - Reasons of activities as claims: `claim --reason-source --reason-ref`, `aiprov:reasonSource`, `aiprov:reasonRef`, validator check (#51).
 
 ## 0.1.0 — 2026-10-23
