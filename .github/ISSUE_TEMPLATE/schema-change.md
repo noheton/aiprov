@@ -1,7 +1,7 @@
 ---
 name: Schema change proposal
 about: Propose an addition or change to the aiprov vocabulary
-labels: kind::feature, area::schema, decide::open
+labels: use-case, area-schema
 ---
 **Motivation** (what cannot be expressed today)
 
