@@ -304,6 +304,12 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/fix-human-only-steps> ;
     aiprov:verificationState verif:unverified .
 
+<https://w3id.org/aiprov/prov/claim/c-rebase-48> a aiprov:Claim ;
+    rdfs:label "The rebased rung consolidation (#48) is reconciled with #65 and #72: the refusal-command test asserts the new canonical name (lit-read normalizes to human-verified) and the CLI help names the single human-only rung; 177 tests pass, the demo page build succeeds and the repository graph validates."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase> ;
+    aiprov:verificationState verif:ai-confirmed .
+
 <https://w3id.org/aiprov/prov/claim/c-reconcile-answer-step> a aiprov:Claim ;
     rdfs:label "After merging main (post-#72) into feat/5-checks, a refusal recorded by 'answer --record-refusals' failed validate because #72's human-only-rung rule checks the step against HUMAN_ONLY_STEPS; adding 'answer' to HUMAN_ONLY_STEPS (tuple, schema comments, docs) fixes it, reproduced before and after with a probe and a regression test."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -543,6 +549,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
         <https://w3id.org/aiprov/prov/activity/merge-command>,
@@ -564,6 +571,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:6663caa3f5b45a6ba067b4cb8968f396bc21179fc260e5c0ee26a8d6ea8cd35a",
         "sha256:6de522387cf8a207b694ffec72b100d6a02d4e3ced7102ca8d9d7dc0625c8758",
         "sha256:7474c7ae6881b073e8189c47f95fbac447124e38390723e9147fb96183a576ae",
+        "sha256:7888f67c81b5d579e83c84562b35f06be80ea020d9fd71f2f75f1f5dfff59ce0",
         "sha256:84ec940491c77c5b73164cb9412b0d2b632111fb6afa43a522f53380df6c3cc1",
         "sha256:865504fa359b5cc18f17286cdc25b125e17c2c2a2e26b9b98b5a1c54a67ea8fa",
         "sha256:8c1505bf4417bb9151105a4170d7df3b6417455f6a2c59b527d1b634c6e08e75",
@@ -584,6 +592,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "1dbfda6",
         "1ddf1a3",
         "2129332",
+        "31b4ac5",
         "56c0fcb",
         "5ac6731",
         "5d252c3b1953374fb00804c4ac824a5011aa03ee",
@@ -709,6 +718,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-answer-step-reconcile>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension>,
         <https://w3id.org/aiprov/prov/activity/work-span-vs-record-time> ;
     aiprov:contentHash "sha256:16854fccbdb489f9ebb3403cc562ad8aea5018bf23ee4d00814a25b998479366",
@@ -729,11 +739,13 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:8c6bbaebed0f589dad4fee69124ea91b3b8d0b19ffe87f2ce43d93a3f567f7e3",
         "sha256:9871436f6ddf7f8c56c437c0ec51988e1edcf5b7893deea89f8e3c98b3e52b85",
         "sha256:a7aa13f5acdc03c23e6c13f0797df182c6e0e717a952ad31eed7bdc005d70f55",
+        "sha256:ae6aaef5dda5b59fb9a342e800be949da353165a2af55e4d8b6a1d0c69c88d69",
         "sha256:b40b54e4fb890abf2d4e3f8c9640628c38ca6057992fbf035ae2ef47dbf689ad",
         "sha256:c3d28fa32a395d26231fabe7672b8b770c78e69e3f2ac3e080dcff2a682e973a",
         "sha256:c529738145a2299b23ab824a8bdd45b2efc58e4712fdb139a197660b77e60a8e",
         "sha256:c5b84a596e0fd81ff2b976b54f868805fadef11c006b5ff5af0d18c8f4f4a15f",
         "sha256:ce117e8bc89037147a17523d7cf32208f2cb709850416c45fcf50eb61c1c7d36",
+        "sha256:e5a137916d0d4477a88822f579c98b2ef7cb8f1cd0f7359233ad2f6161146670",
         "sha256:ec131abe68a739f336203984bf2a0a432cd1b1d13e9403a3b081418318fc0806",
         "sha256:ef2c59cff064708b75e44834ced2a6c0b564ab3105bba06f27054df62dfe3e85",
         "sha256:fb701d0984b0f38dc20b8ae355d87e5a28a6170b8e509c535cc30340a4401f55" ;
@@ -742,6 +754,7 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:gitCommit "00c7f1a",
         "090fc8a",
         "1dbfda6",
+        "31b4ac5",
         "3a88ea441dea512e278215e48b6ec15bb4c8f88c",
         "545e24ed12f5fdc9ed7840c8880f03fbc34b4429",
         "56c0fcb",
@@ -992,6 +1005,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-answer-step-reconcile>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
         <https://w3id.org/aiprov/prov/activity/fix-extract-dashboard-import>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
@@ -1030,6 +1044,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:ca38c87965212d6ebdab5822a7f9fe0b97409a7fae7b482bfbd1bd9d68e3120b",
         "sha256:d38d1ef8433d1570508d978e5f72ab94b08f87afb42d397f7ce3f32830324534",
         "sha256:e19bf9eaa7ae25e74dab66db4d1b75eef9b8ddd13cd58b2879fec552c9ebf473",
+        "sha256:e3116fc8cf5f04575722e87acabe2f6c94a29953093ca525745b6093c0e9f3bd",
         "sha256:e6b805d56b0a1630ff2a325afa16a6720643edf0b1447e362e165d51d43a0c75",
         "sha256:eaba3d06f512a97df424a233522944bfe0751eba86e83d0f632fafec08d38ba6",
         "sha256:f7550aa453f935bab37df94449cdce612785d29ed346b01224ad6475e3758a2f" ;
@@ -1041,6 +1056,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "1562fed",
         "1dbfda6",
         "1ddf1a3",
+        "31b4ac5",
         "3a88ea441dea512e278215e48b6ec15bb4c8f88c",
         "545e24ed12f5fdc9ed7840c8880f03fbc34b4429",
         "56c0fcb",
@@ -1271,10 +1287,14 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:gitCommit "663fbc7eadbf3a8f0b3873eadc11b92ce19c9839" .
 
 <https://w3id.org/aiprov/prov/entity/test_refusals-py> a aiprov:Artefact ;
-    prov:wasAttributedTo agent:claude-via-gateway ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71> ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5,
+        agent:claude-via-gateway ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase> ;
+    aiprov:contentHash "sha256:dead946392d6e4d323f9024bc289c70f30727345beadbb3a5fe134ba15604257" ;
     aiprov:filePath "tests/test_refusals.py" ;
-    aiprov:gitCommit "1dbfda6" .
+    aiprov:gitCommit "1dbfda6",
+        "31b4ac5" .
 
 <https://w3id.org/aiprov/prov/entity/test_registered_agents-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5 ;
@@ -1594,6 +1614,13 @@ agent:florian-krebs a aiprov:HumanAgent ;
     prov:endedAtTime "2026-12-21T06:34:07.061260+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-12-21T06:34:07.061314+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-f5934f98"^^xsd:string .
+
+<https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase> a aiprov:Repair ;
+    rdfs:label "Rebase the human-verified rung consolidation (#48) onto post-#65 main: ladder block, promote's validator-version lines and the CHANGELOG Unreleased block merged; the refusal test now expects human-verified and the CLI help names the single human-only rung"@en ;
+    prov:endedAtTime "2026-12-21T07:02:44.732840+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-21T07:02:44.732944+01:00"^^xsd:dateTime ;
     aiprov:sessionId "thesis-agent-f5934f98"^^xsd:string .
 
 <https://w3id.org/aiprov/prov/activity/demo-page> a aiprov:AuthoringPass ;
