@@ -334,10 +334,28 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
     aiprov:verificationState verif:unverified .
 
+<https://w3id.org/aiprov/prov/claim/checks-deprecated-rung-is-vendoring-evidence> a aiprov:Claim ;
+    rdfs:label "During the deprecation period a source still at the rung source-vendored counts as vendored for R6 (settle point 1 of issue 5): an unmigrated graph needs no second rewrite of its vendoring evidence (tests/test_checks.py, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> ;
+    aiprov:verificationState verif:ai-confirmed .
+
 <https://w3id.org/aiprov/prov/claim/checks-excerpt-hash-only> a aiprov:Claim ;
     rdfs:label "The excerpt is stored only as its sha256; the quote itself never enters the graph, so a release can carry the graph without the source text (tests/fixtures/check-bad.ttl, issue 5)."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/checks-promote-rechecks-human> a aiprov:Claim ;
+    rdfs:label "promote re-reads the answer's attribution before granting a human-only rung: a claim whose yes-answers do not all come from a registered HumanAgent is refused, so a hand-edited or imported graph cannot promote through a state its own validate fails (tests/test_checks.py, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/checks-read-all-claim-states> a aiprov:Claim ;
+    rdfs:label "The R6 validator loop and merge's intake read every verificationState of a claim, not one arbitrary one: a merge can leave a ladder state beside one outside the ladder (e.g. contested), and such a claim is judged by its human-only state (tests/test_checks.py, issue 5)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> ;
     aiprov:verificationState verif:ai-confirmed .
 
 <https://w3id.org/aiprov/prov/claim/checks-require-checks-flag> a aiprov:Claim ;
@@ -498,6 +516,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-07-rebase-external-references-37>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
         <https://w3id.org/aiprov/prov/activity/merge-command>,
@@ -522,6 +541,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:84ec940491c77c5b73164cb9412b0d2b632111fb6afa43a522f53380df6c3cc1",
         "sha256:865504fa359b5cc18f17286cdc25b125e17c2c2a2e26b9b98b5a1c54a67ea8fa",
         "sha256:8c1505bf4417bb9151105a4170d7df3b6417455f6a2c59b527d1b634c6e08e75",
+        "sha256:8ee32504329a6c98abc84411b51a907e76c47800139fec1eb284c1ffa1e28205",
         "sha256:98fc688d712cfca2d5727e83b746456dacedbcaface80a393137706b7cd9e6d3",
         "sha256:9ca4cbbc4b2e96a38f33ec9e586bf1ff6285c62c04909dd3120065b484542317",
         "sha256:a46be1944ff32439aba19ed98f55a807ca2f636c70b17aaa2aa096042da9de19",
@@ -546,6 +566,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "971364ac8a4d8ed17eae6fafe68895502f48dbc6",
         "aa04337",
         "ab531da",
+        "b323f9e",
         "b956d1d6cc59621cd378e6184021594071a54686",
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
         "d7ce016",
@@ -590,14 +611,17 @@ aiprov:verificationState a owl:ObjectProperty ;
 
 <https://w3id.org/aiprov/prov/entity/README-md> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-fable-5-1,
-        agent:claude-opus-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/demo-page>,
+        agent:claude-opus-5-5,
+        agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/demo-page>,
         <https://w3id.org/aiprov/prov/activity/doi-badge-pages>,
         <https://w3id.org/aiprov/prov/activity/logo-salmon-badge>,
         <https://w3id.org/aiprov/prov/activity/scaffold-0.1.0>,
         <https://w3id.org/aiprov/prov/activity/w3id-badge>,
         <https://w3id.org/aiprov/prov/activity/zenodo-archive> ;
-    aiprov:contentHash "sha256:0856f21fc5927975f0024cebbc729089f26197ca60cb63ea6b30d722b610be2f",
+    aiprov:contentHash "sha256:0195411f21b68b57ca08651c0920fb6e06830782dafb9568257510b814fcddf9",
+        "sha256:0856f21fc5927975f0024cebbc729089f26197ca60cb63ea6b30d722b610be2f",
         "sha256:1402fbce3b984aeaea2c34be4f4b5a6975a2fefb9fa147948b09e38eda0cda6c",
         "sha256:256e2f122bfef02e00137d8f6080ac0a1d9de5c4a22bd9ec23a8bcefb807dd7c",
         "sha256:25e295cc77650c5a510075acec05fea25f89caf25587a9c25d0d3d74fbeed352",
@@ -610,7 +634,8 @@ aiprov:verificationState a owl:ObjectProperty ;
         "37f514ac979f65d80db66e8415eb01b54e185246",
         "93238e02cd80e8b026f7c1dc59202393be3e7d61",
         "9557532e45e01627cff1e9121775729bfd530d56",
-        "a51b275" .
+        "a51b275",
+        "b323f9e" .
 
 <https://w3id.org/aiprov/prov/entity/aiprov-icon-1024-png> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5 ;
@@ -653,6 +678,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-17-vendored-property-10>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension>,
         <https://w3id.org/aiprov/prov/activity/work-span-vs-record-time> ;
     aiprov:contentHash "sha256:16854fccbdb489f9ebb3403cc562ad8aea5018bf23ee4d00814a25b998479366",
@@ -661,6 +687,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:34311939408f77bbb60f5eca37a82d2e5db377d37a12972ed6839a51b97b13ac",
         "sha256:4771d7fd3964ff52c9d7ff6ba87065ae54c2987ebcf2d1b63beff14796555d0f",
         "sha256:4a11763782f160fb55c74c0deaac8f4c6ae6567b6ada89d11a52dd9b8d223182",
+        "sha256:4c517bc497c9770b7d040888df34f4e5b6a004eb9328a01c3afe69857dda4423",
         "sha256:4f27d528113b787d1b0fd92212d9fcd0aa6957859f2a5d9f0995ab456c6c325c",
         "sha256:51abbf2b58d33e475b8698caff5b208143aa4cbead96b163ce6429abff0edfa0",
         "sha256:5ea1b9b57fd4824a837cb7a53137a43475229e520e04b9ea81fba216dec66972",
@@ -668,6 +695,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:7ae4622a35d9589ab6de0b3fcfabd1531162d96884669e7d5695c5f036b3e0e2",
         "sha256:81c86c618d2428d819e4f9accbd8c9a4aa7bb127516f686eef5986f818dbd722",
         "sha256:895d9da0cdb64f9ee64a1bb44230f0395f8befffe6622b98988b46881a3b5460",
+        "sha256:8a44ec72202a13363a00391efbe17cae5144fade9898cf1cc15f58af8bd3421e",
         "sha256:9871436f6ddf7f8c56c437c0ec51988e1edcf5b7893deea89f8e3c98b3e52b85",
         "sha256:b40b54e4fb890abf2d4e3f8c9640628c38ca6057992fbf035ae2ef47dbf689ad",
         "sha256:c3d28fa32a395d26231fabe7672b8b770c78e69e3f2ac3e080dcff2a682e973a",
@@ -692,6 +720,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "9170036",
         "aa04337",
         "ab531da",
+        "b323f9e",
         "b956d1d6cc59621cd378e6184021594071a54686",
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
         "dafec5fcc08d6b0d60726f9dce3794ff2e485f25",
@@ -718,11 +747,13 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-04-bulk-telemetry-15>,
         <https://w3id.org/aiprov/prov/activity/2026-11-07-rebase-external-references-37>,
         <https://w3id.org/aiprov/prov/activity/2026-11-17-reason-claim-51>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension> ;
     aiprov:contentHash "sha256:0e9154bcd1bc86424166e838342a3eca17816cba031e45980be545a38905e6e3",
         "sha256:0ee29997b32fcca97af59fa6b954507acd42e7e01ae1c09c4855b11fa7d2b4d1",
         "sha256:169962a635e1b0c5f2bfda7451648e82a3cf1062d9adaecac6416181e833276f",
         "sha256:48f8cef66ed3ca7abce58663e555a0a139bd35c096802a1fed025940b519374c",
+        "sha256:758c64b0378b8e72c3809356669ca1686f09305968444cbf7a9ee87bf1fe14e9",
         "sha256:840f2832bcdb7dd9acd6641c71529a547e61bdc1d0ba25de6f049eac78a8ec8c",
         "sha256:a34edb27b2c06e21ba8e5b8a896b5016e0e2cdeaea349fe0b44d7316eb9abbef",
         "sha256:ce8616dd8bd415a5c24472b072486de95de532faabf70dca4b6e5fb30133724c",
@@ -734,6 +765,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "663fbc7eadbf3a8f0b3873eadc11b92ce19c9839",
         "9170036",
         "ab531da",
+        "b323f9e",
         "d7ce016",
         "dce5ab1" .
 
@@ -759,10 +791,13 @@ aiprov:verificationState a owl:ObjectProperty ;
 
 <https://w3id.org/aiprov/prov/entity/check-bad-ttl> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
-    aiprov:contentHash "sha256:db2295fd0f6e5b46fa761d9edb37cc3d2c1db35586ce52412d82cd4acb9ce9a2" ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> ;
+    aiprov:contentHash "sha256:db2295fd0f6e5b46fa761d9edb37cc3d2c1db35586ce52412d82cd4acb9ce9a2",
+        "sha256:db55d8da66d84184bad1bd18bcff75ce833f08a02aeeb7e9251ad578a3d0b2e5" ;
     aiprov:filePath "tests/fixtures/check-bad.ttl" ;
-    aiprov:gitCommit "db64d5d" .
+    aiprov:gitCommit "b323f9e",
+        "db64d5d" .
 
 <https://w3id.org/aiprov/prov/entity/ci-yml> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -910,6 +945,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-17-version-commit-25>,
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/fix-extract-dashboard-import>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
@@ -945,6 +981,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:c190933f9e5309a3e4bf8888c4c3c13e36fd5e4a2163c1e28eabc434b2ab250b",
         "sha256:c88fead1d798c445ee91fa231b24ba4ed2767361b21d709bf96dacfe0885e074",
         "sha256:ca38c87965212d6ebdab5822a7f9fe0b97409a7fae7b482bfbd1bd9d68e3120b",
+        "sha256:d38d1ef8433d1570508d978e5f72ab94b08f87afb42d397f7ce3f32830324534",
         "sha256:e19bf9eaa7ae25e74dab66db4d1b75eef9b8ddd13cd58b2879fec552c9ebf473",
         "sha256:e6b805d56b0a1630ff2a325afa16a6720643edf0b1447e362e165d51d43a0c75",
         "sha256:eaba3d06f512a97df424a233522944bfe0751eba86e83d0f632fafec08d38ba6",
@@ -969,6 +1006,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "9170036",
         "aa04337",
         "ab531da",
+        "b323f9e",
         "b956d1d6cc59621cd378e6184021594071a54686",
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
         "d7ce016",
@@ -1047,10 +1085,13 @@ aiprov:verificationState a owl:ObjectProperty ;
 
 <https://w3id.org/aiprov/prov/entity/test_checks-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5> ;
-    aiprov:contentHash "sha256:48073493f119fbfe2178d3dc2108d041a502d5f23b4c8f5e28e51d6633509678" ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-20-checks-issue-5>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> ;
+    aiprov:contentHash "sha256:3e7332f55b08dbda1496b5062ce58773c77e33c774055a1f96e1db6bb226e05c",
+        "sha256:48073493f119fbfe2178d3dc2108d041a502d5f23b4c8f5e28e51d6633509678" ;
     aiprov:filePath "tests/test_checks.py" ;
-    aiprov:gitCommit "db64d5d" .
+    aiprov:gitCommit "b323f9e",
+        "db64d5d" .
 
 <https://w3id.org/aiprov/prov/entity/test_composite_claims-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -1622,11 +1663,6 @@ aiprov:Source a owl:Class ;
         "read",
         "write" .
 
-verif:ai-confirmed a aiprov:VerificationState ;
-    rdfs:label "AI-confirmed"@en ;
-    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
-    aiprov:ladderPosition 3 .
-
 aiprov:VerificationState a owl:Class ;
     rdfs:comment "A rung on the verification ladder. Higher position = stronger check. Rungs at position 5+ are human-only: an AI agent must never grant them."@en .
 
@@ -1636,6 +1672,18 @@ aiprov:VerificationState a owl:Class ;
     prov:used <https://w3id.org/aiprov/prov/source/CONTRIBUTING-md> ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-11-03T05:14:08.190711+01:00"^^xsd:dateTime .
+
+<https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix> a aiprov:AuthoringPass ;
+    rdfs:label "Issue 5 review fixes: R6 re-reads the answer's human and all claim states, vendored fallback to the deprecated rung, merge intake, labels, docs"@en ;
+    prov:endedAtTime "2026-12-21T02:20:31.615713+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-21T02:20:31.615803+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-run-1602"^^xsd:string .
+
+verif:ai-confirmed a aiprov:VerificationState ;
+    rdfs:label "AI-confirmed"@en ;
+    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
+    aiprov:ladderPosition 3 .
 
 aiprov:Repair a owl:Class ;
     rdfs:comment "Fixes a structural defect in the graph itself (e.g. backfilled parent)."@en ;
