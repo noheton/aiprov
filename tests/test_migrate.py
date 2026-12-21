@@ -18,7 +18,7 @@ def setup(tmp_path, fixture):
 
 
 def test_fixtures_exist_for_every_earlier_release():
-    assert {f.stem for f in FIXTURES} >= {"v0.1.0", "v0.2.0"}
+    assert {f.stem for f in FIXTURES} >= {"v0.1.0", "v0.2.0", "v0.3.0"}
 
 
 def test_every_fixture_migrates_and_validates(tmp_path):

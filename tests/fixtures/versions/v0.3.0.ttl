@@ -1,0 +1,124 @@
+@prefix act: <https://example.org/prov/activity/> .
+@prefix agent: <https://example.org/prov/agent/> .
+@prefix aiprov: <https://w3id.org/aiprov/ns#> .
+@prefix check: <https://example.org/prov/check/> .
+@prefix claim: <https://example.org/prov/claim/> .
+@prefix entity: <https://example.org/prov/entity/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix refusal: <https://example.org/prov/refusal/> .
+@prefix src: <https://example.org/prov/source/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix verif: <https://example.org/prov/verification/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Invented fixture of a graph as of 0.3.0 (CONTRIBUTING: at each release, the fixture of the previous
+# version). It exercises the terms 0.3.0 adds: checks with an answer (issue 5), refusal kinds (issue 71),
+# the consolidated human-verified rung with its check depth (issue 48), vendoring as a property (issue 10)
+# and claim reasons (issue 51). The require-checks flag is set, so R6 applies in full.
+
+<https://example.org/prov/graph> aiprov:requireChecks true .
+
+agent:anna a aiprov:HumanAgent ;
+    foaf:name "Anna Example" .
+
+agent:model-x a aiprov:AIAgent ;
+    foaf:name "Model X" ;
+    aiprov:model "model-x"^^xsd:string ;
+    aiprov:provider "ExampleCorp"^^xsd:string .
+
+agent:sandbox a aiprov:ToolAgent ;
+    rdfs:label "workspace sandbox"@en .
+
+act:draft-1 a aiprov:AuthoringPass ;
+    rdfs:label "Draft that produced the claims and prepared the check"@en ;
+    prov:endedAtTime "2026-12-01T09:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:model-x .
+
+act:promote-c1 a aiprov:AuditPass ;
+    rdfs:label "Promotion of c1: ai-confirmed -> human-verified (fixture)"@en ;
+    prov:endedAtTime "2026-12-03T10:00:00+00:00"^^xsd:dateTime ;
+    prov:used claim:c1 ;
+    prov:wasAssociatedWith agent:anna ;
+    aiprov:checkDepth "full-read" .
+
+claim:c1 a aiprov:Claim ;
+    rdfs:label "Claim checked by a human against a vendored source."@en ;
+    prov:wasAttributedTo agent:model-x ;
+    prov:wasGeneratedBy act:draft-1 ;
+    aiprov:reasonSource "owner-stated" ;
+    aiprov:reasonRef "issue-5" ;
+    aiprov:verificationState verif:human-verified .
+
+claim:c2 a aiprov:Claim ;
+    rdfs:label "Claim at the highest rung an AI may grant."@en ;
+    prov:wasAttributedTo agent:model-x ;
+    prov:wasGeneratedBy act:draft-1 ;
+    aiprov:verificationState verif:ai-confirmed .
+
+src:s1 a aiprov:Source ;
+    rdfs:label "A vendored source."@en ;
+    aiprov:doi "https://doi.org/10.5555/v030-s1"^^xsd:anyURI ;
+    aiprov:verificationState verif:reference-resolved ;
+    aiprov:vendoredFile entity:vendored-s1 .
+
+entity:vendored-s1 a aiprov:Artefact ;
+    aiprov:filePath "sources/v030-s1.pdf" ;
+    aiprov:contentHash "sha256:1111111111111111111111111111111111111111111111111111111111111111" .
+
+check:k1 a aiprov:Check ;
+    rdfs:label "Does section 3 state the quoted passage?"@en ;
+    aiprov:checksClaim claim:c1 ;
+    aiprov:checksSource src:s1 ;
+    aiprov:locator "section 3" ;
+    aiprov:excerptHash "sha256:3333333333333333333333333333333333333333333333333333333333333333" ;
+    aiprov:question "Does section 3 state the quoted passage?"@en ;
+    aiprov:answer "yes" ;
+    aiprov:answeredBy agent:anna ;
+    aiprov:answeredAt "2026-12-03T09:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:model-x ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-12-02T10:00:00+00:00"^^xsd:dateTime .
+
+# A denial the run hit, with its kind: the sandbox does not permit pushes from this workspace.
+refusal:tool-permission-call-push-1 a aiprov:Refusal ;
+    rdfs:label "Refused call of Bash(git push origin main) (tool-permission)"@en ;
+    aiprov:refusalKind "tool-permission" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "Bash(git push origin main)" ;
+    aiprov:refusedBy agent:sandbox ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalRule "workspace: no-push" ;
+    aiprov:refusalReason "the workspace allows local commits, not pushes to a remote" ;
+    aiprov:refusedAtTime "2026-12-01T10:12:03Z"^^xsd:dateTime .
+
+# A human-only step an AI tried to grant, recorded without a kind: the shape --record-refusals wrote
+# before the kinds existed, which must keep validating.
+refusal:claim-c2-20261201T090000000000Z a aiprov:Refusal ;
+    rdfs:label "Refused claim of c2 at rung human-verified"@en ;
+    aiprov:refusedStep "claim" ;
+    aiprov:refusedTarget "c2" ;
+    aiprov:refusedRung "human-verified" ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusedAtTime "2026-12-01T09:00:00Z"^^xsd:dateTime .
+
+verif:unverified a aiprov:VerificationState ;
+    rdfs:label "unverified"@en ;
+    aiprov:ladderPosition 0 .
+
+verif:reference-resolved a aiprov:VerificationState ;
+    rdfs:label "reference resolved"@en ;
+    aiprov:ladderPosition 2 .
+
+verif:ai-confirmed a aiprov:VerificationState ;
+    rdfs:label "AI-confirmed"@en ;
+    rdfs:comment "An AI agent checked that the source CONTENT supports the associated claim (abstract/full-text cross-check). This is the highest rung an AI may grant; it is a machine judgement, not a human one."@en ;
+    aiprov:ladderPosition 3 .
+
+verif:human-verified a aiprov:VerificationState ;
+    rdfs:label "human-verified"@en ;
+    skos:altLabel "human-confirmed"@en, "human-read"@en, "lit-read"@en ;
+    rdfs:comment "A registered HUMAN checked that the source supports the claim. How thoroughly is recorded on the promotion as aiprov:checkDepth (spot-check or full-read). Replaces the former rungs human-confirmed and human-read (issue 48). Human-only: an AI agent must never grant this rung."@en ;
+    aiprov:ladderPosition 5 .
