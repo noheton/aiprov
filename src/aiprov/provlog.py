@@ -35,10 +35,10 @@ Commands:
                              DOI against Crossref/OpenAlex (open APIs, no key)
                              and promotes unverified -> retrieved with metadata.
   promote                    Move a source or claim up the verification ladder.
-                             Ladder order is enforced; human-only rungs
-                             (human-confirmed, human-read) require --agent of a
-                             registered HumanAgent. Every promotion is logged as
-                             an AuditPass activity.
+                             Ladder order is enforced; the human-only rung
+                             (human-verified) requires --agent of a registered
+                             HumanAgent. Every promotion is logged as an
+                             AuditPass activity.
   extract                    Backward-closure subgraph of everything that
                              contributed to chosen seed entity types; can
                              also render a dashboard of the extract.
