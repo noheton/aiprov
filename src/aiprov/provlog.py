@@ -615,21 +615,40 @@ def _is_human(g: Graph, base: str, agent: "str | None") -> bool:
     return agent is not None and (ns(base, "agent")[agent], RDF.type, AIPROV.HumanAgent) in g
 
 
-def _record_refusal(base: str, agent: "str | None", step: str, target: str, rung: str) -> None:
-    """Write one aiprov:Refusal and nothing else (issue 22). The graph is read afresh: the caller's copy may hold
-    nodes it began to build before the refusal, and those must not reach the file."""
+def _refusal_slug(text: str) -> str:
+    """One token from free text, so that a tool name, a command line or a path can be the target of a refusal IRI."""
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-.")[:64] or "target"
+
+
+def _record_refusal(base: str, agent: "str | None", step: str, target: str, rung: "str | None" = None,
+                    kind: str = "human-only-rung", by: "str | None" = None, rule: "str | None" = None,
+                    reason: "str | None" = None, rid: "str | None" = None) -> str:
+    """Write one aiprov:Refusal and nothing else (issues 22, 71). The graph is read afresh: the caller's copy may
+    hold nodes it began to build before the refusal, and those must not reach the file. Returns the node as a string."""
     g = load()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    node = ns(base, "refusal")[f"{step}-{target}-{stamp}"]
+    node = ns(base, "refusal")[rid or f"{kind}-{step}-{_refusal_slug(target)}-{stamp}"]
+    if (node, None, None) in g:
+        sys.exit(f"refusal '{rid}' exists")
+    label = f"Refused {step} of {target}" + (f" at rung {rung}" if rung else "") + f" ({kind})"
     g.add((node, RDF.type, AIPROV.Refusal))
-    g.add((node, RDFS.label, Literal(f"Refused {step} of {target} at rung {rung}", lang="en")))
+    g.add((node, RDFS.label, Literal(label, lang="en")))
     g.add((node, AIPROV.refusedStep, Literal(step)))
     g.add((node, AIPROV.refusedTarget, Literal(target)))
-    g.add((node, AIPROV.refusedRung, Literal(rung)))
+    g.add((node, AIPROV.refusalKind, Literal(kind)))
+    if rung:
+        g.add((node, AIPROV.refusedRung, Literal(rung)))
     if agent:
         g.add((node, AIPROV.refusedAgent, ns(base, "agent")[agent]))
+    if by:
+        g.add((node, AIPROV.refusedBy, ns(base, "agent")[by]))
+    if rule:
+        g.add((node, AIPROV.refusalRule, Literal(rule)))
+    if reason:
+        g.add((node, AIPROV.refusalReason, Literal(reason)))
     g.add((node, AIPROV.refusedAtTime, now()))
     save(g)
+    return str(node)
 
 
 def _not_human_reason(agent: "str | None") -> str:
@@ -1592,9 +1611,65 @@ def validate_graph(g: Graph) -> int:
             badomit.append((n_,))
     print(f"[{'FAIL' if badomit else ' OK '}] omitted counts that are not a non-negative integer: {len(badomit)}")
     fail += len(badomit)
-    nref = len(set(g.subjects(RDF.type, AIPROV.Refusal)))
-    if nref:
-        print(f"[INFO] refused human-only steps recorded: {nref}")
+    # Refusals (issues 22, 71): a refusal names a step and one of the listed kinds, the agent whose request was
+    # refused or the gate that refused it, and it carries a rung only where a human-only rung was refused. A refusal
+    # without a kind was written before the kinds existed: it is read as human-only-rung, which is what it was.
+    refusals = sorted(set(g.subjects(RDF.type, AIPROV.Refusal)), key=str)
+    badstep, unkind, noname, rung_on_kind, rung_missing = [], [], [], [], []
+    human_refused, multi_line, bare = [], [], []
+    for r_ in refusals:
+        rid_ = str(r_).rsplit('/', 1)[-1]
+        step_ = str(next(g.objects(r_, AIPROV.refusedStep), ""))
+        stated_ = next(g.objects(r_, AIPROV.refusalKind), None)
+        kind_ = str(stated_) if stated_ is not None else "human-only-rung"
+        rung_ = next(g.objects(r_, AIPROV.refusedRung), None)
+        by_ = next(g.objects(r_, AIPROV.refusedBy), None)
+        who_ = next(g.objects(r_, AIPROV.refusedAgent), None)
+        reason_ = str(next(g.objects(r_, AIPROV.refusalReason), ""))
+        rule_ = next(g.objects(r_, AIPROV.refusalRule), None)
+        if not step_:
+            badstep.append((f"{rid_}: no aiprov:refusedStep",))
+        if kind_ not in REFUSAL_KINDS:
+            unkind.append((f"{rid_}: unknown kind '{kind_}'",))
+        if by_ is None and who_ is None:
+            noname.append((f"{rid_}: neither aiprov:refusedBy nor aiprov:refusedAgent",))
+        if kind_ == "human-only-rung":
+            if step_ and step_ not in HUMAN_ONLY_STEPS:
+                badstep.append((f"{rid_}: step '{step_}' is not {', '.join(HUMAN_ONLY_STEPS)}",))
+            if rung_ is None and stated_ is not None:
+                rung_missing.append((f"{rid_}: kind human-only-rung without aiprov:refusedRung",))
+            if who_ is not None and (who_, RDF.type, AIPROV.HumanAgent) in g:
+                human_refused.append((f"{rid_}: a human-only rung refused for a registered HumanAgent",))
+        else:
+            if rung_ is not None:
+                rung_on_kind.append((f"{rid_}: kind {kind_} carries a rung '{rung_}', which is not on the ladder",))
+            if by_ is None and who_ is not None:   # a node with neither is already listed above
+                noname.append((f"{rid_}: kind {kind_} without aiprov:refusedBy",))
+            if rule_ is None and not reason_:
+                bare.append((f"{rid_}: kind {kind_} without a rule and without a reason",))
+        if reason_ and ("\n" in reason_ or "\r" in reason_):
+            multi_line.append((f"{rid_}: aiprov:refusalReason is not one line",))
+    for sev, label_, rows_ in (
+            ('FAIL', 'refusals without a step suitable for their kind', badstep),
+            ('FAIL', 'refusals stating a kind outside aiprov:RefusalKinds', unkind),
+            ('FAIL', 'refusals naming neither the refused agent nor the refusing gate', noname),
+            ('FAIL', 'human-only-rung refusals without the rung that was requested', rung_missing),
+            ('FAIL', 'refusals of another kind that carry a ladder rung', rung_on_kind),
+            ('FAIL', 'human-only rung refusals attributed to a registered human', human_refused),
+            ('FAIL', 'refusal reasons that are not one line', multi_line),
+            ('WARN', 'refusals of another kind with neither a rule nor a reason', bare)):
+        print('[{}] {}: {}'.format(sev if rows_ else ' OK ', label_, len(rows_)))
+        if sev == 'FAIL':
+            fail += len(rows_)
+        for row_ in rows_:
+            print('   \u21b3', label_ + ':', row_[0])
+    if refusals:
+        seen_kinds = {}
+        for r_ in refusals:
+            k_ = str(next(g.objects(r_, AIPROV.refusalKind), "human-only-rung"))
+            seen_kinds[k_] = seen_kinds.get(k_, 0) + 1
+        print(f"[INFO] refusals recorded: {len(refusals)} ("
+              + ", ".join(f"{k_} {n_}" for k_, n_ in sorted(seen_kinds.items())) + ")")
     # Orchestration (multi-agent runs): delegation links must resolve and obey the declared plan.
     dangling = list(g.query("""SELECT ?a ?p WHERE { ?a prov:wasInformedBy ?p .
             FILTER NOT EXISTS { ?p prov:endedAtTime ?t }
@@ -1902,6 +1977,40 @@ def cmd_import(a) -> None:
     print(f"import {a.id}: {a.root_commit} derived from {a.source_commit}")
 
 
+def cmd_refusal(a) -> None:
+    """Record a step that a gate refused: a denied tool call, a guardrail rule or a classifier verdict (issue 71).
+    A human-only rung reason is written by claim/source/promote with --record-refusals; this command takes it too,
+    so that one call site in a wrapper can record every refusal the same way."""
+    g = load()
+    kind, step = a.kind, _clean_state(a.step)
+    agent = a.agent or os.environ.get("PROV_ACTOR") or None
+    _require_registered(g, a.base, agent)
+    _require_registered(g, a.base, a.by)
+    if not a.target.strip():
+        sys.exit("--target: say what the step was aimed at, as the gate reported it")
+    if a.reason and ("\n" in a.reason or "\r" in a.reason):
+        sys.exit("--reason is one line; a newline would break per-line readers of the graph")
+    rung = None
+    if kind == "human-only-rung":
+        if not a.rung:
+            sys.exit("--kind human-only-rung needs --rung, the human-only rung that was requested")
+        rung = canon_rung(a.rung)
+        if rung not in HUMAN_ONLY:
+            sys.exit(f"--rung '{a.rung}' is not human-only; the human-only rungs are "
+                     f"{', '.join(sorted(HUMAN_ONLY))}")
+        if step not in HUMAN_ONLY_STEPS:
+            sys.exit(f"--step for a human-only rung is one of {', '.join(HUMAN_ONLY_STEPS)}, not '{step}'")
+    else:
+        if a.rung:
+            sys.exit(f"--rung belongs to --kind human-only-rung; a {kind} refusal carries none")
+        if not a.by:
+            sys.exit(f"--kind {kind} needs --by, the gate that refused; register it first with "
+                     f"`provlog agent --id ID --type tool`")
+    node = _record_refusal(a.base, agent, step, a.target, rung, kind=kind, by=a.by,
+                           rule=a.rule, reason=a.reason, rid=a.id)
+    print(f"{node.rsplit('/', 1)[-1]}: {kind} refused {step} of {a.target}")
+
+
 def cmd_validate(a) -> None:
     print(_version_line())
     sys.exit(1 if validate_graph(load()) else 0)
@@ -1927,6 +2036,14 @@ def cmd_report(a) -> None:
     nref = len(set(g.subjects(RDF.type, AIPROV.Refusal)))
     if nref:
         print(f"refusals:           {nref}")
+        if any(True for _ in g.subjects(AIPROV.refusalKind, None)):  # issue 71: kinds, where the graph states them
+            per_kind: dict = {}
+            for r_ in g.subjects(RDF.type, AIPROV.Refusal):
+                k_ = str(next(g.objects(r_, AIPROV.refusalKind), "human-only-rung"))
+                per_kind[k_] = per_kind.get(k_, 0) + 1
+            print("-- refusals per kind (a refusal without a kind reads as human-only-rung) --")
+            for k_ in sorted(per_kind):
+                print(f"   {k_:18s}{per_kind[k_]}")
     print(f"input tokens:       {total(AIPROV.inputTokens)}")
     print(f"output tokens:      {total(AIPROV.outputTokens)}")
     print(f"cache read tokens:  {total(AIPROV.cacheReadTokens)}")
@@ -2059,6 +2176,9 @@ def cmd_report(a) -> None:
 LADDER = ["unverified", "needs-research", "reference-resolved", "ai-confirmed",
           "source-vendored", "human-confirmed", "human-read"]
 HUMAN_ONLY = {"human-confirmed", "human-read"}
+# Refusal kinds (issue 71): which gate refused. `human-only-rung` is what a refusal meant before the kinds existed.
+REFUSAL_KINDS = ("human-only-rung", "tool-permission", "guardrail", "classifier")
+HUMAN_ONLY_STEPS = ("claim", "source", "promote")
 # Legacy rung names normalize to canonical ones (fair2r lit-*; early aiprov)
 RUNG_ALIASES = {"retrieved": "reference-resolved",
                 "lit-retrieved": "reference-resolved",
@@ -2679,6 +2799,17 @@ def main() -> None:
     s.add_argument("--record-refusals", dest="record_refusals", action="store_true",
                    help="write a refused human-only step to the graph as an aiprov:Refusal (default: the graph stays unchanged)")
 
+    s = sub.add_parser("refusal", help="record a step that a gate refused: a denied tool call, a guardrail rule, a classifier verdict (issue 71)")
+    s.add_argument("--kind", required=True, choices=REFUSAL_KINDS)
+    s.add_argument("--step", required=True, help="the refused step: call for a denied tool call, else the gate's own word")
+    s.add_argument("--target", required=True, help="what the step was aimed at, as the gate reported it")
+    s.add_argument("--agent", help="the agent whose request was refused (default: $PROV_ACTOR)")
+    s.add_argument("--by", metavar="GATE", help="the gate that refused; required for every kind except human-only-rung")
+    s.add_argument("--rule", help="the rule or policy id that refused, as the gate names it")
+    s.add_argument("--reason", help="the reason the gate gave, one line")
+    s.add_argument("--rung", help="the human-only rung that was requested, only with --kind human-only-rung")
+    s.add_argument("--id", help="id of the refusal node (default: derived from kind, step, target and the time)")
+
     s = sub.add_parser("extract")
     s.add_argument("--graph", help="input TTL (default provenance.ttl)")
     s.add_argument("--seed-types", nargs="+", required=True,
@@ -2693,7 +2824,7 @@ def main() -> None:
         p.error("bulk anchor needs --id and --agent")
     {"init": cmd_init, "agent": cmd_agent, "harness": cmd_harness, "log": cmd_log,
      "claim": cmd_claim, "delimitation": cmd_delimitation, "message": cmd_message, "rewrite": cmd_rewrite, "import": cmd_import, "decision": cmd_decision, "bulk": cmd_bulk, "validate": cmd_validate, "merge": cmd_merge, "report": cmd_report,
-     "extract": cmd_extract, "migrate": cmd_migrate, "source": cmd_source, "promote": cmd_promote, "search": cmd_search}[a.cmd](a)
+     "extract": cmd_extract, "migrate": cmd_migrate, "source": cmd_source, "promote": cmd_promote, "refusal": cmd_refusal, "search": cmd_search}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,88 @@
+@prefix agent: <https://example.org/prov/agent/> .
+@prefix aiprov: <https://w3id.org/aiprov/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Invented fixture (issue 71): every way a refusal record can be malformed. `validate` must fail each one and
+# name the node. The agents are registered, so the fixture fails for the refusal rules and not for an unknown agent.
+agent:model-x a aiprov:AIAgent ; aiprov:model "model-x" .
+agent:alice a aiprov:HumanAgent ; rdfs:label "Alice Example"@en .
+agent:sandbox a aiprov:ToolAgent ; rdfs:label "workspace sandbox"@en .
+agent:gate a aiprov:ToolAgent ; rdfs:label "policy gate"@en .
+
+# An unknown kind.
+<https://example.org/prov/refusal/unknown-kind> a aiprov:Refusal ;
+    aiprov:refusalKind "policy" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "git fetch" ;
+    aiprov:refusedBy agent:gate ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalReason "not a kind of this vocabulary" ;
+    aiprov:refusedAtTime "2026-01-05T10:00:00Z"^^xsd:dateTime .
+
+# A denied call that carries a ladder rung.
+<https://example.org/prov/refusal/rung-on-a-call> a aiprov:Refusal ;
+    aiprov:refusalKind "tool-permission" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "Bash(git push)" ;
+    aiprov:refusedRung "human-read" ;
+    aiprov:refusedBy agent:sandbox ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalReason "a rung is not what was refused here" ;
+    aiprov:refusedAtTime "2026-01-05T10:00:01Z"^^xsd:dateTime .
+
+# A denied call with no gate at all.
+<https://example.org/prov/refusal/no-gate> a aiprov:Refusal ;
+    aiprov:refusalKind "guardrail" ;
+    aiprov:refusedStep "command" ;
+    aiprov:refusedTarget "rm -rf build" ;
+    aiprov:refusalRule "ask-rule: rm *" ;
+    aiprov:refusalReason "no gate is named, so nobody is accountable for the stop" ;
+    aiprov:refusedAtTime "2026-01-05T10:00:02Z"^^xsd:dateTime .
+
+# A human-only rung reason whose step is not claim, source or promote, and which carries no rung.
+<https://example.org/prov/refusal/wrong-step> a aiprov:Refusal ;
+    aiprov:refusalKind "human-only-rung" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "c1" ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusedAtTime "2026-01-05T10:00:03Z"^^xsd:dateTime .
+
+# A human-only rung refused for a registered person.
+<https://example.org/prov/refusal/human-refused> a aiprov:Refusal ;
+    aiprov:refusalKind "human-only-rung" ;
+    aiprov:refusedStep "claim" ;
+    aiprov:refusedTarget "c1" ;
+    aiprov:refusedRung "human-read" ;
+    aiprov:refusedAgent agent:alice ;
+    aiprov:refusedAtTime "2026-01-05T10:00:04Z"^^xsd:dateTime .
+
+# A reason that is not one line.
+<https://example.org/prov/refusal/multi-line-reason> a aiprov:Refusal ;
+    aiprov:refusalKind "classifier" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "fetch https://example.org/page" ;
+    aiprov:refusedBy agent:gate ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusalReason "declined: out of policy\nsecond line" ;
+    aiprov:refusedAtTime "2026-01-05T10:00:05Z"^^xsd:dateTime .
+
+# No step at all.
+<https://example.org/prov/refusal/no-step> a aiprov:Refusal ;
+    aiprov:refusalKind "tool-permission" ;
+    aiprov:refusedTarget "Bash(git push)" ;
+    aiprov:refusedBy agent:sandbox ;
+    aiprov:refusalRule "workspace: no-push" ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusedAtTime "2026-01-05T10:00:06Z"^^xsd:dateTime .
+
+# A denied call with neither a rule nor a reason: a warning, not a failure.
+<https://example.org/prov/refusal/bare> a aiprov:Refusal ;
+    aiprov:refusalKind "tool-permission" ;
+    aiprov:refusedStep "call" ;
+    aiprov:refusedTarget "Bash(git push)" ;
+    aiprov:refusedBy agent:sandbox ;
+    aiprov:refusedAgent agent:model-x ;
+    aiprov:refusedAtTime "2026-01-05T10:00:07Z"^^xsd:dateTime .
+
+<https://example.org/prov/graph> aiprov:schemaVersion "0.3.0" .

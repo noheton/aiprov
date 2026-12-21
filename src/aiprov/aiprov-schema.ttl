@@ -41,16 +41,39 @@ aiprov:registeredAtTime a owl:DatatypeProperty ; rdfs:domain aiprov:HumanAgent ;
 
 aiprov:Refusal          a owl:Class ; rdfs:subClassOf prov:Entity ;
     rdfs:label "Refusal"@en ;
-    rdfs:comment "A human-only step (a rung only a registered person may grant) that provlog refused. Written only with --record-refusals."@en .
+    rdfs:comment "A step a gate refused: a human-only rung (claim, source, promote, written with --record-refusals), or — since issue 71 — a denied tool call, a guardrail rule or a classifier verdict (written with `provlog refusal`)."@en .
 aiprov:refusedStep      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
-    rdfs:comment "The refused command: claim, source or promote."@en .
+    rdfs:comment "The refused step: claim, source or promote for a human-only rung, call for a denied tool call, otherwise the one-token name the gate uses (command, write, push)."@en .
 aiprov:refusedTarget    a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
-    rdfs:comment "The id of the claim or source the step was about."@en .
+    rdfs:comment "The id of the claim or source the step was about, or what the denied call was aimed at, as the gate reported it."@en .
 aiprov:refusedRung      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
-    rdfs:comment "The human-only rung that was requested."@en .
+    rdfs:comment "The human-only rung that was requested. Belongs to a refusal of kind human-only-rung; a refusal of another kind carries none."@en .
 aiprov:refusedAgent     a owl:ObjectProperty ; rdfs:domain aiprov:Refusal ; rdfs:range prov:Agent ;
     rdfs:comment "The agent whose request was refused."@en .
 aiprov:refusedAtTime    a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:dateTime .
+aiprov:refusalKind      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
+    rdfs:comment "Which gate refused: a concept of the scheme aiprov:RefusalKinds. Absent in graphs written before the kinds existed, which is read as human-only-rung."@en .
+aiprov:refusedBy        a owl:ObjectProperty ; rdfs:domain aiprov:Refusal ; rdfs:range prov:Agent ;
+    rdfs:comment "The gate that refused: a registered ToolAgent (sandbox, hook, policy engine), an AIAgent (classifier) or a HumanAgent. Required for every kind except human-only-rung."@en .
+aiprov:refusalRule      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
+    rdfs:comment "Identifier of the rule or policy that refused, as the gate names it (an ask-rule pattern, a sandbox policy id, a classifier name and version)."@en .
+aiprov:refusalReason    a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
+    rdfs:comment "The reason the gate gave, one line. A statement of the gate: it says what was refused and why the gate says so, not that the call was unsafe."@en .
+aiprov:RefusalKinds     a skos:ConceptScheme ;
+    rdfs:label "Refusal kinds"@en ;
+    rdfs:comment "The kinds aiprov:refusalKind takes (issue 71)."@en .
+aiprov:refusalKind-human-only-rung a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
+    skos:prefLabel "human-only rung"@en ;
+    rdfs:comment "An agent tried to grant a rung only a registered person may grant (claim, source, promote)."@en .
+aiprov:refusalKind-tool-permission a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
+    skos:prefLabel "tool permission"@en ;
+    rdfs:comment "A sandbox, an allow-list or a permission prompt denied the call before it ran."@en .
+aiprov:refusalKind-guardrail a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
+    skos:prefLabel "guardrail"@en ;
+    rdfs:comment "A rule or hook stopped the step: an ask rule that needed a person, a policy guard, a write outside the allowed roots."@en .
+aiprov:refusalKind-classifier a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
+    skos:prefLabel "classifier"@en ;
+    rdfs:comment "A classifier blocked the request or the output by a verdict: a refusal, a policy verdict, or a verdict that a timeout left unavailable."@en .
 
 aiprov:ToolAgent        a owl:Class ; rdfs:subClassOf prov:SoftwareAgent ;
     rdfs:label "Deterministic tool"@en ;
