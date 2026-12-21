@@ -145,7 +145,7 @@ A refusal records a step that a gate stopped before it happened. It is an entity
 | Term | Meaning |
 |---|---|
 | `aiprov:refusalKind` | Which gate refused: `human-only-rung`, `tool-permission`, `guardrail`, `classifier` (scheme `aiprov:RefusalKinds`). A refusal without a kind reads as `human-only-rung`, which is what every refusal meant before the kinds existed |
-| `aiprov:refusedStep` | The refused step: `claim`, `source`, `promote` for a human-only rung, `call` for a denied tool call, otherwise the one-token name the gate uses (`command`, `write`), … |
+| `aiprov:refusedStep` | The refused step: `claim`, `source`, `promote` or `answer` for a human-only rung, `call` for a denied tool call, otherwise the one-token name the gate uses (`command`, `write`), … |
 | `aiprov:refusedTarget` | The claim/source id, or what the denied call was aimed at, as the gate reported it |
 | `aiprov:refusedRung` | Only with kind `human-only-rung`: the rung that was requested |
 | `aiprov:refusedBy` | The gate: a registered `ToolAgent` (sandbox, hook, policy engine), an `AIAgent` (classifier) or a `HumanAgent`. Required for every kind except `human-only-rung` |
@@ -171,6 +171,58 @@ gate and their rule.
 non-human-only refusal that carries a rung, a human-only-rung refusal with a step other than
 claim/source/promote or without its rung, a human-only rung refused for a registered `HumanAgent`, and a
 reason that is not one line; it warns when a refusal of another kind names neither a rule nor a reason.
+
+## Checks (`aiprov:Check`)
+
+A check records one question about one claim and one section of one source: what a human was shown and what
+they answered (issue 5). Any agent may prepare a check; the answer is a human act. It is the object a
+promotion to a human-only rung previously lacked — the reason `validate` can audit a "yes" instead of only
+counting it.
+
+| Term | Meaning |
+|---|---|
+| `aiprov:checksClaim` | → the claim the question is about |
+| `aiprov:checksSource` | → the source the passage was shown from |
+| `aiprov:locator` | section, page or paragraph of the source |
+| `aiprov:excerptHash` | sha256 of the exact quote that was shown; the quote itself is **not** stored, so a release can carry the graph without the source text |
+| `aiprov:question` | the question as it was put |
+| `aiprov:answer` | `unanswered`, `yes`, `partly` or `no` — written once; `partly` and `no` are recorded as the human answered, the follow-up repair (splitting the claim, `contested`) stays outside the check |
+| `aiprov:answeredBy` | → the registered `HumanAgent` that answered |
+| `aiprov:answeredAt` | when it was answered |
+| `aiprov:slice` | optional → the issue or document in which the questions were put |
+| `prov:wasGeneratedBy` | the preparation activity (like a claim's `--parent`) |
+| `prov:generatedAtTime`, `prov:wasAttributedTo` | when it was prepared, by which agent |
+
+```
+provlog --base … check --id k1 --claim c1 --source s1 --parent draft-1 \
+        --locator "section 2, paragraph 1" --question "Does it say so?" \
+        --excerpt-file quote.txt --agent model-x
+provlog --base … answer --check k1 --answer yes --agent alice   # humans only, write-once
+```
+
+Rule R6 (validator and `promote`): a promotion to `human-confirmed` or `human-read` requires that every check
+of the claim is answered `yes` by a `HumanAgent` and that its source is vendored (`aiprov:vendoredFile` with
+path and hash, issue 10; a source still at the deprecated rung `source-vendored` counts as vendored during
+the deprecation period — settle point 1). A graph that sets the flag
+`aiprov:requireChecks` (`init --require-checks` / `migrate --require-checks`) also demands that such a claim
+HAS checks: `validate` fails a claim at a human-only rung without any check, and `promote` refuses it.
+Without the flag this stays a WARN, so legacy graphs validate unchanged.
+
+`validate` fails a malformed check (without claim, source, excerpt hash, question or answer), an answer by
+anyone but a registered human, and — for claims at a human-only rung — checks not answered `yes` and checks
+whose source has no vendored file; it warns about a check whose source has no vendored file elsewhere and,
+without the flag, about a human-only claim without any check. The failing rows escalate into `merge`'s
+intake: a shard that introduces one is rejected. `report` counts checks, their answer distribution and the
+median time from preparation to answer.
+
+Two deliberate deviations from the issue's draft: the answer's attribution uses the dedicated terms
+`aiprov:answeredBy`/`aiprov:answeredAt` (the draft named `prov:wasAttributedTo`, which the preparation
+attribution already occupies on the check), and `check` requires `--parent` (the draft's CLI sketch omits
+it) so that `prov:wasGeneratedBy` names an activity that exists.
+
+**Limitation.** The hash proves that this exact excerpt existed when the check was prepared; it does not
+preserve the quote, and a check records the answer that was given, not that it was correct. Reading the
+passage again means opening the source at the locator — the vendored copy is what an audit reads.
 
 ---
 *AI note: drafted with AI assistance, verified against the Anthropic and

@@ -41,9 +41,9 @@ aiprov:registeredAtTime a owl:DatatypeProperty ; rdfs:domain aiprov:HumanAgent ;
 
 aiprov:Refusal          a owl:Class ; rdfs:subClassOf prov:Entity ;
     rdfs:label "Refusal"@en ;
-    rdfs:comment "A step a gate refused: a human-only rung (claim, source, promote, written with --record-refusals), or — since issue 71 — a denied tool call, a guardrail rule or a classifier verdict (written with `provlog refusal`)."@en .
+    rdfs:comment "A step a gate refused: a human-only rung (claim, source, promote, answer, written with --record-refusals), or — since issue 71 — a denied tool call, a guardrail rule or a classifier verdict (written with `provlog refusal`)."@en .
 aiprov:refusedStep      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
-    rdfs:comment "The refused step: claim, source or promote for a human-only rung, call for a denied tool call, otherwise the one-token name the gate uses (command, write, push)."@en .
+    rdfs:comment "The refused step: claim, source, promote or answer for a human-only rung, call for a denied tool call, otherwise the one-token name the gate uses (command, write, push)."@en .
 aiprov:refusedTarget    a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
     rdfs:comment "The id of the claim or source the step was about, or what the denied call was aimed at, as the gate reported it."@en .
 aiprov:refusedRung      a owl:DatatypeProperty ; rdfs:domain aiprov:Refusal ; rdfs:range xsd:string ;
@@ -64,7 +64,7 @@ aiprov:RefusalKinds     a skos:ConceptScheme ;
     rdfs:comment "The kinds aiprov:refusalKind takes (issue 71)."@en .
 aiprov:refusalKind-human-only-rung a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
     skos:prefLabel "human-only rung"@en ;
-    rdfs:comment "An agent tried to grant a rung only a registered person may grant (claim, source, promote)."@en .
+    rdfs:comment "An agent tried to grant a rung only a registered person may grant (claim, source, promote, answer)."@en .
 aiprov:refusalKind-tool-permission a skos:Concept ; skos:inScheme aiprov:RefusalKinds ;
     skos:prefLabel "tool permission"@en ;
     rdfs:comment "A sandbox, an allow-list or a permission prompt denied the call before it ran."@en .
@@ -282,6 +282,23 @@ aiprov:contentHash      a owl:DatatypeProperty ; rdfs:range xsd:string ;
 aiprov:gitCommit        a owl:DatatypeProperty ; rdfs:range xsd:string ;
     rdfs:comment "Commit hash binding the entity to repository state."@en .
 aiprov:filePath         a owl:DatatypeProperty ; rdfs:range xsd:string .
+aiprov:Check            a owl:Class ; rdfs:subClassOf prov:Entity ;
+    rdfs:comment "One question about one claim and one section of one source: what a human was asked and answered (issue 5). The quote shown is not stored, only its hash."@en .
+aiprov:checksClaim      a owl:ObjectProperty ; rdfs:domain aiprov:Check ; rdfs:range aiprov:Claim .
+aiprov:checksSource     a owl:ObjectProperty ; rdfs:domain aiprov:Check ; rdfs:range aiprov:Source .
+aiprov:locator          a owl:DatatypeProperty ; rdfs:domain aiprov:Check ; rdfs:range xsd:string ;
+    rdfs:comment "Section, page or paragraph of the source."@en .
+aiprov:excerptHash      a owl:DatatypeProperty ; rdfs:domain aiprov:Check ; rdfs:range xsd:string ;
+    rdfs:comment "sha256 of the exact quote that was shown; the quote is not stored."@en .
+aiprov:question         a owl:DatatypeProperty ; rdfs:domain aiprov:Check ; rdfs:range xsd:string .
+aiprov:answer           a owl:DatatypeProperty ; rdfs:domain aiprov:Check ; rdfs:range xsd:string ;
+    rdfs:comment "unanswered, yes, partly or no. Set only by a human agent."@en .
+aiprov:answeredBy       a owl:ObjectProperty ; rdfs:domain aiprov:Check ; rdfs:range aiprov:HumanAgent .
+aiprov:answeredAt       a owl:DatatypeProperty ; rdfs:domain aiprov:Check ; rdfs:range xsd:dateTime .
+aiprov:slice            a owl:ObjectProperty ; rdfs:domain aiprov:Check ;
+    rdfs:comment "The issue or document in which the questions were put."@en .
+aiprov:requireChecks    a owl:DatatypeProperty ; rdfs:range xsd:boolean ;
+    rdfs:comment "Graph flag, set by `provlog init --require-checks` or `migrate --require-checks`. While set, R6 (issue 5) applies in full: a promotion to a human-only rung requires checks, each answered yes by a human against a vendored source, and validate fails a claim at a human-only rung without any check. Graphs without the flag keep their behaviour: open or unvendored checks of such claims still fail, a human-only claim without checks only warns."@en .
 aiprov:vendoredFile     a owl:ObjectProperty ; rdfs:domain aiprov:Source ; rdfs:range prov:Entity ;
     rdfs:comment "The stored copy of a source: an entity with aiprov:filePath and aiprov:contentHash (sha256). Says that these bytes were kept, not who checked what; the rung of the source is independent of it (issue 10)."@en .
 aiprov:vendoredAt       a owl:DatatypeProperty ; rdfs:domain aiprov:Source ; rdfs:range xsd:dateTime ;

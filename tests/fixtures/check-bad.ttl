@@ -1,0 +1,146 @@
+@prefix agent: <https://example.org/prov/agent/> .
+@prefix aiprov: <https://w3id.org/aiprov/ns#> .
+@prefix check: <https://example.org/prov/check/> .
+@prefix entity: <https://example.org/prov/entity/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix src: <https://example.org/prov/source/> .
+@prefix claim: <https://example.org/prov/claim/> .
+@prefix act: <https://example.org/prov/activity/> .
+@prefix verif: <https://example.org/prov/verification/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Invented fixture (issue 5): a prepared check, an answered check, and the cases R6 must catch —
+# an answer given by an AI agent (k-ai), a malformed check without an excerpt hash (k-bad), a claim
+# at a human-only rung whose check is answered only "partly" (k-partly), and a check whose source
+# has no vendored copy (k-novend). The quote itself is never in the file, only its hash.
+
+agent:anna a aiprov:HumanAgent ;
+    foaf:name "Anna Example" .
+
+agent:bot a aiprov:AIAgent ;
+    foaf:name "Bot Example" ;
+    aiprov:model "model-b"^^xsd:string ;
+    aiprov:provider "ExampleCorp"^^xsd:string .
+
+act:draft-1 a aiprov:AuthoringPass ;
+    rdfs:label "Draft that produced the claims and prepared the checks"@en ;
+    prov:endedAtTime "2026-11-20T09:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:bot .
+
+act:promote-c-open a aiprov:AuditPass ;
+    rdfs:label "Promotion of c-open: ai-confirmed -> human-read (fixture)"@en ;
+    prov:endedAtTime "2026-11-21T10:00:00+00:00"^^xsd:dateTime ;
+    prov:used claim:c-open ;
+    prov:wasAssociatedWith agent:anna .
+
+claim:c-yes a aiprov:Claim ;
+    rdfs:label "Claim with a prepared and a yes check."@en ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    aiprov:verificationState verif:ai-confirmed .
+
+claim:c-open a aiprov:Claim ;
+    rdfs:label "Claim at a human-only rung whose check is not answered yes."@en ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    aiprov:verificationState verif:human-read .
+
+src:s1 a aiprov:Source ;
+    rdfs:label "A vendored source."@en ;
+    aiprov:doi "https://doi.org/10.5555/check-s1"^^xsd:anyURI ;
+    aiprov:verificationState verif:reference-resolved ;
+    aiprov:vendoredFile entity:vendored-s1 .
+
+entity:vendored-s1 a aiprov:Artefact ;
+    aiprov:filePath "sources/check-s1.pdf" ;
+    aiprov:contentHash "sha256:1111111111111111111111111111111111111111111111111111111111111111" .
+
+src:s2 a aiprov:Source ;
+    rdfs:label "A source without a vendored copy."@en ;
+    aiprov:doi "https://doi.org/10.5555/check-s2"^^xsd:anyURI ;
+    aiprov:verificationState verif:reference-resolved .
+
+# prepared, unanswered, against the vendored source: well formed
+check:k-prep a aiprov:Check ;
+    rdfs:label "Does section 2 support the claim?"@en ;
+    aiprov:checksClaim claim:c-yes ;
+    aiprov:checksSource src:s1 ;
+    aiprov:locator "section 2, paragraph 1" ;
+    aiprov:excerptHash "sha256:2222222222222222222222222222222222222222222222222222222222222222" ;
+    aiprov:question "Does section 2 support the claim?"@en ;
+    aiprov:answer "unanswered" ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-11-22T09:00:00+00:00"^^xsd:dateTime .
+
+# answered yes by a human, against the vendored source: well formed
+check:k-yes a aiprov:Check ;
+    rdfs:label "Does section 3 state the quoted passage?"@en ;
+    aiprov:checksClaim claim:c-yes ;
+    aiprov:checksSource src:s1 ;
+    aiprov:locator "section 3" ;
+    aiprov:excerptHash "sha256:3333333333333333333333333333333333333333333333333333333333333333" ;
+    aiprov:question "Does section 3 state the quoted passage?"@en ;
+    aiprov:answer "yes" ;
+    aiprov:answeredBy agent:anna ;
+    aiprov:answeredAt "2026-11-23T09:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-11-22T10:00:00+00:00"^^xsd:dateTime .
+
+# REFUSED: answered by an AI agent — R6 fails this (rule: checks answered by anyone but a human)
+check:k-ai a aiprov:Check ;
+    rdfs:label "Answered by an AI agent."@en ;
+    aiprov:checksClaim claim:c-yes ;
+    aiprov:checksSource src:s1 ;
+    aiprov:locator "section 4" ;
+    aiprov:excerptHash "sha256:4444444444444444444444444444444444444444444444444444444444444444" ;
+    aiprov:question "Does section 4 contradict the claim?"@en ;
+    aiprov:answer "yes" ;
+    aiprov:answeredBy agent:bot ;
+    aiprov:answeredAt "2026-11-23T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-11-22T11:00:00+00:00"^^xsd:dateTime .
+
+# MALFORMED: no excerpt hash — R6 fails this (rule: checks without claim, source, excerpt hash, ...)
+check:k-bad a aiprov:Check ;
+    rdfs:label "Missing the excerpt hash."@en ;
+    aiprov:checksClaim claim:c-yes ;
+    aiprov:checksSource src:s1 ;
+    aiprov:locator "section 5" ;
+    aiprov:question "Does section 5 contain the definition?"@en ;
+    aiprov:answer "unanswered" ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-11-22T12:00:00+00:00"^^xsd:dateTime .
+
+# the only check of a claim at a human-only rung, answered only partly — R6 fails the claim
+check:k-partly a aiprov:Check ;
+    rdfs:label "Partly answered check of a claim at a human-only rung."@en ;
+    aiprov:checksClaim claim:c-open ;
+    aiprov:checksSource src:s1 ;
+    aiprov:locator "section 1, figure 2" ;
+    aiprov:excerptHash "sha256:5555555555555555555555555555555555555555555555555555555555555555" ;
+    aiprov:question "Does figure 2 show the measured latency?"@en ;
+    aiprov:answer "partly" ;
+    aiprov:answeredBy agent:anna ;
+    aiprov:answeredAt "2026-11-23T11:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-11-22T13:00:00+00:00"^^xsd:dateTime .
+
+# against a source without a vendored copy — validate warns (promotion to a human-only rung would refuse)
+check:k-novend a aiprov:Check ;
+    rdfs:label "Prepared against a source without a vendored copy."@en ;
+    aiprov:checksClaim claim:c-yes ;
+    aiprov:checksSource src:s2 ;
+    aiprov:locator "abstract" ;
+    aiprov:excerptHash "sha256:6666666666666666666666666666666666666666666666666666666666666666" ;
+    aiprov:question "Does the abstract state the contribution?"@en ;
+    aiprov:answer "unanswered" ;
+    prov:wasAttributedTo agent:bot ;
+    prov:wasGeneratedBy act:draft-1 ;
+    prov:generatedAtTime "2026-11-22T14:00:00+00:00"^^xsd:dateTime .

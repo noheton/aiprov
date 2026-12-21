@@ -97,6 +97,8 @@ def cmd_init(a) -> None:
     stamp_version(g, a.base, SCHEMA_VERSION)
     if getattr(a, "canonical_rungs", False):
         _set_canonical(g, a.base)
+    if getattr(a, "require_checks", False):
+        _set_require_checks(g, a.base)
     save(g)
     print(f"Seeded {GRAPH} ({len(g)} triples, base {a.base}, schema {SCHEMA_VERSION})")
 
@@ -1462,6 +1464,8 @@ def cmd_migrate(a) -> None:
     stamp_version(g, a.base, to)
     if getattr(a, "canonical_rungs", False):
         _set_canonical(g, a.base)
+    if getattr(a, "require_checks", False):
+        _set_require_checks(g, a.base)
     after = set(g)
     added, removed = after - before, before - after
     if not added and not removed:
@@ -1844,6 +1848,39 @@ def validate_graph(g: Graph) -> int:
             fail += len(rows)
         for row in rows:
             print("   ↳", label + ":", row[0])
+    # R6 (issue 5): a check is well formed, answered only by a registered human, and a claim at a human-only
+    # rung has every check answered yes by a human against a vendored source (all states of the claim are
+    # read: a merge can leave a ladder state beside one outside the ladder, e.g. contested). Without the
+    # graph's --require-checks flag a human-only claim without any check only warns (legacy promotions);
+    # with it, it fails.
+    badchk, chk_ai, chk_novend, chk_open, chk_novend_r6, chk_missing = [], [], [], [], [], []
+    strict = _require_checks(g)
+    for c in g.subjects(RDF.type, AIPROV.Check):
+        if not all(next(g.objects(c, pr), None) is not None for pr in (AIPROV.checksClaim, AIPROV.checksSource, AIPROV.excerptHash, AIPROV.question, AIPROV.answer)):
+            badchk.append((c,))
+        ans = str(next(g.objects(c, AIPROV.answer), "unanswered"))
+        who = next(g.objects(c, AIPROV.answeredBy), None)
+        if ans != "unanswered" and (ans not in ANSWERS or who is None or (who, RDF.type, AIPROV.HumanAgent) not in g):
+            chk_ai.append((c,))
+        if not _check_vendored(g, c):
+            chk_novend.append((c,))
+    for cl in g.subjects(AIPROV.verificationState, None):
+        if (cl, RDF.type, AIPROV.Claim) not in g or not any(rung_name(s) in HUMAN_ONLY for s in g.objects(cl, AIPROV.verificationState)):
+            continue
+        checks = _checks_of(g, cl)
+        if not checks:
+            chk_missing.append((cl,))
+        else:
+            chk_open.extend((f"{cl} has check {c} not answered yes",) for c in _unsettled_checks(g, cl))
+            chk_novend_r6.extend((f"{cl} has check {c} whose source has no vendored file",) for c in checks if not _check_vendored(g, c))
+    print(f"[{'FAIL' if badchk else ' OK '}] checks without claim, source, excerpt hash, question or answer: {len(badchk)}")
+    print(f"[{'FAIL' if chk_ai else ' OK '}] checks answered by anyone but a registered human, or with an unknown answer: {len(chk_ai)}")
+    print(f"[{'FAIL' if chk_open else ' OK '}] checks of claims at a human-only rung not answered yes: {len(chk_open)}")
+    print(f"[{'FAIL' if chk_novend_r6 else ' OK '}] checks of claims at a human-only rung whose source has no vendored file: {len(chk_novend_r6)}")
+    print(f"[{'WARN' if chk_novend else ' OK '}] checks whose source has no vendored file: {len(chk_novend)}")
+    print(f"[{('FAIL' if strict else 'WARN') if chk_missing else ' OK '}] claims at a human-only rung without any check: {len(chk_missing)}"
+          + ("" if not chk_missing else (" (--require-checks)" if strict else " (set --require-checks to fail these)")))
+    fail += len(badchk) + len(chk_ai) + len(chk_open) + len(chk_novend_r6) + (len(chk_missing) if strict else 0)
     unversioned = not any(True for _ in g.subjects(AIPROV.schemaVersion, None))
     print(f"[{'WARN' if unversioned else ' OK '}] graph states its schema version"
           + (" (none; run `provlog migrate`)" if unversioned else ""))
@@ -1867,9 +1904,15 @@ def validate_graph(g: Graph) -> int:
                        ("human-only rung granted by a role stand-in", standin_rungs),
                        ("omitted count that is not a non-negative integer", badomit),
                        ("vendored file without path or hash", badvend),
+                       ("malformed check", badchk), ("check answered by a non-human", chk_ai),
+                       ("open check of a claim at a human-only rung", chk_open),
+                       ("unvendored check of a claim at a human-only rung", chk_novend_r6),
                        ("node at the deprecated rung source-vendored", oldrung)):
         for row in rows:
             print("   ↳", kind + ":", row[0])
+    if strict:  # only the FAIL rows escalate into merge's intake: a legacy graph without the flag warns and keeps merging
+        for row in chk_missing:
+            print("   ↳", "claim at a human-only rung without any check" + ":", row[0])
     # History rewrites: the commit map must be hashed, links must point somewhere else, and the head must be linked.
     badrw = []
     for act in g.subjects(RDF.type, AIPROV.HistoryRewrite):
@@ -2087,6 +2130,31 @@ def cmd_report(a) -> None:
     order = lambda r: LADDER.index(r) if r in LADDER else 99
     for r in sorted(agg, key=order):
         print(f'   {r:24s} {agg[r]}')
+    checks = sorted(g.subjects(RDF.type, AIPROV.Check), key=str)
+    if checks:
+        print("-- checks --")
+        dist: dict = {}
+        deltas = []
+        for c in checks:
+            ans = str(next(g.objects(c, AIPROV.answer), "unanswered"))
+            dist[ans] = dist.get(ans, 0) + 1
+            pre, post = next(g.objects(c, PROV.generatedAtTime), None), next(g.objects(c, AIPROV.answeredAt), None)
+            if pre is not None and post is not None:
+                try:
+                    deltas.append((post.toPython() - pre.toPython()).total_seconds())
+                except (TypeError, ValueError):  # unreadable timestamps: count the answer, skip the span
+                    pass
+        order_ans = {"unanswered": 0, "yes": 1, "partly": 2, "no": 3}
+        tail = ", ".join(f"{a} {dist[a]}" for a in sorted(dist, key=lambda k: (order_ans.get(k, 9), k)))
+        if deltas:
+            deltas.sort()
+            n = len(deltas)
+            med = deltas[n // 2] if n % 2 else (deltas[n // 2 - 1] + deltas[n // 2]) / 2
+            med_s = (f"{med:.0f} s" if med < 120 else f"{med / 60:.0f} min" if med < 5400
+                     else f"{med / 3600:.1f} h" if med < 172800 else f"{med / 86400:.1f} d")
+            tail += f", median preparation -> answer {med_s}"
+        answered = sum(v for k, v in dist.items() if k != "unanswered")
+        print(f"   {len(checks)} checks, {answered} answered ({tail})")
     composite = sorted(set(g.subjects(AIPROV.hasPremise, None)), key=str)
     if composite:
         print('-- composite claims (own rung, effective rung, limiting premises) --')
@@ -2178,7 +2246,7 @@ LADDER = ["unverified", "needs-research", "reference-resolved", "ai-confirmed",
 HUMAN_ONLY = {"human-confirmed", "human-read"}
 # Refusal kinds (issue 71): which gate refused. `human-only-rung` is what a refusal meant before the kinds existed.
 REFUSAL_KINDS = ("human-only-rung", "tool-permission", "guardrail", "classifier")
-HUMAN_ONLY_STEPS = ("claim", "source", "promote")
+HUMAN_ONLY_STEPS = ("claim", "source", "promote", "answer")
 # Legacy rung names normalize to canonical ones (fair2r lit-*; early aiprov)
 RUNG_ALIASES = {"retrieved": "reference-resolved",
                 "lit-retrieved": "reference-resolved",
@@ -2207,6 +2275,17 @@ def _rung_iri(g: Graph, base: str, state: str):
 def _set_canonical(g: Graph, base: str) -> None:
     node = next(iter(g.subjects(AIPROV.schemaVersion, None)), URIRef(base + "graph"))
     g.add((node, AIPROV.canonicalRungs, Literal(True)))
+
+
+def _require_checks(g: Graph) -> bool:
+    """The graph's --require-checks flag (issue 5): while set, R6 applies in full (a human-only promotion
+    needs checks; a human-only claim without any check is a failure, not a warning)."""
+    return (None, AIPROV.requireChecks, Literal(True)) in g
+
+
+def _set_require_checks(g: Graph, base: str) -> None:
+    node = next(iter(g.subjects(AIPROV.schemaVersion, None)), URIRef(base + "graph"))
+    g.add((node, AIPROV.requireChecks, Literal(True)))
 
 
 def _fetch_doi(doi: str) -> dict | None:
@@ -2429,6 +2508,24 @@ def cmd_promote(a) -> None:
                  f"demotions/no-ops are graph repairs, not promotions")
     agent = ns(a.base, "agent")[a.agent]
     _refuse_human_only(g, a.base, a.to, a.agent, "promote", a.id, getattr(a, "record_refusals", False))
+    if a.to in HUMAN_ONLY and (node, RDF.type, AIPROV.Claim) in g:
+        checks = _checks_of(g, node)
+        open_ = _unsettled_checks(g, node)
+        if open_:
+            sys.exit(f"{a.id} has checks not answered yes: {', '.join(str(c).rsplit('/', 1)[-1] for c in open_)} (R6)")
+        nonhuman = _nonhuman_yes(g, node)
+        if nonhuman:
+            sys.exit(f"{a.id}: check{'s' if len(nonhuman) > 1 else ''} "
+                     f"{', '.join(str(c).rsplit('/', 1)[-1] for c in nonhuman)} not answered by a registered "
+                     f"human; the graph is not in the state its validate reports (R6)")
+        if _require_checks(g) and not checks:
+            sys.exit(f"{a.id} has no checks and the graph sets --require-checks (R6): prepare one with "
+                     f"`provlog check` and let a human answer it before this promotion")
+        unvendored = [c for c in checks if not _check_vendored(g, c)]
+        if unvendored:
+            sys.exit(f"{a.id}: the source of check{'s' if len(unvendored) > 1 else ''} "
+                     f"{', '.join(str(c).rsplit('/', 1)[-1] for c in unvendored)} has no vendored copy; "
+                     f"store it with `source --vendor FILE` (R6)")
     lim = _premise_limit(g, node)
     if lim is not None and LADDER.index(a.to) > max(lim, 0):
         sys.exit(f'{a.id} rests on premises; its effective rung is at most {_rank_name(lim)}, so it '
@@ -2446,6 +2543,95 @@ def cmd_promote(a) -> None:
     g.add((act, AIPROV.validatorCommit, Literal(_tool_commit())))
     save(g)
     print(f"{a.id}: {cur} -> {a.to} (logged as AuditPass, agent:{a.agent})")
+
+
+ANSWERS = ("yes", "partly", "no")
+
+
+def cmd_check(a) -> None:
+    """Prepare one question about one claim and one section of one source (issue 5). Stored as unanswered."""
+    g = load()
+    _require_registered(g, a.base, a.agent)
+    claim, src = ns(a.base, "claim")[a.claim], ns(a.base, "source")[a.source]
+    if (claim, RDF.type, AIPROV.Claim) not in g:
+        sys.exit(f"no claim '{a.claim}' in graph")
+    if (src, RDF.type, AIPROV.Source) not in g:
+        sys.exit(f"no source '{a.source}' in graph")
+    ex = pathlib.Path(a.excerpt_file)
+    if not ex.is_file():
+        sys.exit(f"--excerpt-file: no such file {a.excerpt_file}")
+    c = ns(a.base, "check")[a.id]
+    if (c, None, None) in g:
+        sys.exit(f"check '{a.id}' exists")
+    g.add((c, RDF.type, AIPROV.Check))
+    g.add((c, AIPROV.checksClaim, claim))
+    g.add((c, AIPROV.checksSource, src))
+    g.add((c, AIPROV.locator, Literal(a.locator)))
+    g.add((c, AIPROV.excerptHash, Literal("sha256:" + hashlib.sha256(ex.read_bytes()).hexdigest())))
+    g.add((c, AIPROV.question, Literal(a.question)))
+    g.add((c, AIPROV.answer, Literal("unanswered")))
+    g.add((c, PROV.generatedAtTime, now()))
+    g.add((c, PROV.wasAttributedTo, ns(a.base, "agent")[a.agent]))
+    g.add((c, PROV.wasGeneratedBy, ns(a.base, "activity")[a.parent]))
+    if a.slice:
+        g.add((c, AIPROV.slice, URIRef(a.slice)))
+    save(g)
+    print(f"check:{a.id} prepared (unanswered)")
+
+
+def cmd_answer(a) -> None:
+    g = load()
+    _require_registered(g, a.base, a.agent)
+    # same rule as the human-only rungs: an answer is a human act
+    _refuse_human_only(g, a.base, "human-confirmed", a.agent, "answer", a.check, getattr(a, "record_refusals", False))
+    c = ns(a.base, "check")[a.check]
+    if (c, RDF.type, AIPROV.Check) not in g:
+        sys.exit(f"no check '{a.check}' in graph")
+    if a.answer not in ANSWERS:
+        sys.exit(f"answer must be one of {', '.join(ANSWERS)}")
+    if any(str(o) != "unanswered" for o in g.objects(c, AIPROV.answer)):
+        sys.exit(f"check '{a.check}' is already answered")
+    g.remove((c, AIPROV.answer, None))
+    g.add((c, AIPROV.answer, Literal(a.answer)))
+    g.add((c, AIPROV.answeredBy, ns(a.base, "agent")[a.agent]))
+    g.add((c, AIPROV.answeredAt, now()))
+    save(g)
+    print(f"check:{a.check} answered {a.answer} (agent:{a.agent})")
+
+
+def _checks_of(g: Graph, claim) -> list:
+    return list(g.subjects(AIPROV.checksClaim, claim))
+
+
+def _unsettled_checks(g: Graph, claim) -> list:
+    return [c for c in _checks_of(g, claim) if str(next(g.objects(c, AIPROV.answer), "unanswered")) != "yes"]
+
+
+def _nonhuman_yes(g: Graph, claim) -> list:
+    """Checks of the claim whose 'yes' does not come from a registered HumanAgent — the promote gate
+    re-reads the answer's attribution instead of trusting how the state was written (issue 5, R6)."""
+    out = []
+    for c in _checks_of(g, claim):
+        if str(next(g.objects(c, AIPROV.answer), "unanswered")) != "yes":
+            continue
+        who = next(g.objects(c, AIPROV.answeredBy), None)
+        if who is None or (who, RDF.type, AIPROV.HumanAgent) not in g:
+            out.append(c)
+    return out
+
+
+def _check_vendored(g: Graph, c) -> bool:
+    """The check's source has a stored copy: its vendoredFile names an entity with path and hash
+    (issue 10). During the deprecation period a source still at the deprecated rung source-vendored
+    counts as vendored too — settle point 1 of issue 5, so unmigrated graphs need no second rewrite."""
+    src = next(g.objects(c, AIPROV.checksSource), None)
+    if src is None:
+        return False
+    if any(rung_name(st) == "source-vendored" for st in g.objects(src, AIPROV.verificationState)):
+        return True
+    return any(any(True for _ in g.objects(ent, AIPROV.filePath))
+               and any(True for _ in g.objects(ent, AIPROV.contentHash))
+               for ent in g.objects(src, AIPROV.vendoredFile))
 
 
 def _rung_rank(state) -> int:
@@ -2598,6 +2784,8 @@ def main() -> None:
 
     s = sub.add_parser("init"); s.add_argument("--force", action="store_true")
     s.add_argument("--canonical-rungs", dest="canonical_rungs", action="store_true", help="new records use the canonical rung IRIs of the vocabulary (issue 11)")
+    s.add_argument("--require-checks", dest="require_checks", action="store_true",
+                   help="R6 applies in full (issue 5): a promotion to a human-only rung requires checks, each answered yes by a human against a vendored source")
 
     s = sub.add_parser("agent")
     s.add_argument("--id", required=True); s.add_argument("--type", choices=["ai", "human", "tool", "role"], required=True)
@@ -2768,6 +2956,8 @@ def main() -> None:
     s.add_argument("--to", metavar="VERSION", help=f"target version (default {SCHEMA_VERSION})")
     s.add_argument("--agent", help="registered agent that ran the migration")
     s.add_argument("--canonical-rungs", dest="canonical_rungs", action="store_true", help="new records use the canonical rung IRIs; existing records keep theirs (issue 11)")
+    s.add_argument("--require-checks", dest="require_checks", action="store_true",
+                   help="set the graph's R6 flag (issue 5): a promotion to a human-only rung requires checks, each answered yes by a human against a vendored source")
 
     s = sub.add_parser("merge", help="union shard graphs into the main graph")
     s.add_argument("--from", dest="from_", nargs="+", required=True, metavar="SHARD.ttl")
@@ -2810,6 +3000,18 @@ def main() -> None:
     s.add_argument("--rung", help="the human-only rung that was requested, only with --kind human-only-rung")
     s.add_argument("--id", help="id of the refusal node (default: derived from kind, step, target and the time)")
 
+    s = sub.add_parser("check", help="prepare one question about a claim and a section of a source (stored as unanswered)")
+    s.add_argument("--id", required=True); s.add_argument("--claim", required=True); s.add_argument("--source", required=True)
+    s.add_argument("--parent", required=True, help="the activity in which the check was prepared")
+    s.add_argument("--locator", required=True); s.add_argument("--question", required=True)
+    s.add_argument("--excerpt-file", dest="excerpt_file", required=True, help="the quote shown; only its sha256 is stored")
+    s.add_argument("--slice"); s.add_argument("--agent", required=True)
+
+    s = sub.add_parser("answer", help="answer a check (human only)")
+    s.add_argument("--check", required=True); s.add_argument("--answer", required=True, choices=ANSWERS)
+    s.add_argument("--agent", required=True)
+    s.add_argument("--record-refusals", dest="record_refusals", action="store_true")
+
     s = sub.add_parser("extract")
     s.add_argument("--graph", help="input TTL (default provenance.ttl)")
     s.add_argument("--seed-types", nargs="+", required=True,
@@ -2824,7 +3026,7 @@ def main() -> None:
         p.error("bulk anchor needs --id and --agent")
     {"init": cmd_init, "agent": cmd_agent, "harness": cmd_harness, "log": cmd_log,
      "claim": cmd_claim, "delimitation": cmd_delimitation, "message": cmd_message, "rewrite": cmd_rewrite, "import": cmd_import, "decision": cmd_decision, "bulk": cmd_bulk, "validate": cmd_validate, "merge": cmd_merge, "report": cmd_report,
-     "extract": cmd_extract, "migrate": cmd_migrate, "source": cmd_source, "promote": cmd_promote, "refusal": cmd_refusal, "search": cmd_search}[a.cmd](a)
+     "extract": cmd_extract, "migrate": cmd_migrate, "source": cmd_source, "promote": cmd_promote, "refusal": cmd_refusal, "check": cmd_check, "answer": cmd_answer, "search": cmd_search}[a.cmd](a)
 
 
 if __name__ == "__main__":
