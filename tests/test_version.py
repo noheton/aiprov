@@ -1,15 +1,16 @@
 """Version metadata: the module constant must match pyproject.toml (issue 74)."""
 import pathlib
-import tomllib
+import re
 
 import aiprov
 
 
 def test_version_matches_pyproject():
+    """Parsed without tomllib on purpose: the support floor is Python 3.10 (tomllib is 3.11+)."""
     pyproject = pathlib.Path(__file__).resolve().parent.parent / "pyproject.toml"
-    with open(pyproject, "rb") as fh:
-        expected = tomllib.load(fh)["project"]["version"]
-    assert aiprov.__version__ == expected
+    match = re.search(r'^version = "(.+)"$', pyproject.read_text(encoding="utf-8"), re.M)
+    assert match, "pyproject.toml has no version line"
+    assert aiprov.__version__ == match.group(1)
 
 
 def test_version_is_a_release_stamp():
