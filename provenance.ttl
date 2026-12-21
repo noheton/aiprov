@@ -316,6 +316,12 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-answer-step-reconcile> ;
     aiprov:verificationState verif:ai-confirmed .
 
+<https://w3id.org/aiprov/prov/claim/c-release-cut-030> a aiprov:Claim ;
+    rdfs:label "The consolidated 0.3.0 CHANGELOG section preserves every entry of the three former Unreleased blocks (line-level diff: only the four reconciled wordings and the three intro lines differ) and the two schema comment copies are semantically equal after the sync (rdflib: 728 triples each, 0 diff); 179 tests pass including the v0.3.0 fixture migration."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030> ;
+    aiprov:verificationState verif:ai-confirmed .
+
 <https://w3id.org/aiprov/prov/claim/c-release-rc1> a aiprov:Claim ;
     rdfs:label "Version 0.2.0-rc.1 is set in pyproject.toml, the package, CITATION.cff and codemeta.json, and the CHANGELOG entry replaces Unreleased; 23 tests pass on Python 3.12."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -549,6 +555,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-11-18-history-rewrite-58>,
         <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
@@ -578,6 +585,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:8ee32504329a6c98abc84411b51a907e76c47800139fec1eb284c1ffa1e28205",
         "sha256:98fc688d712cfca2d5727e83b746456dacedbcaface80a393137706b7cd9e6d3",
         "sha256:9ca4cbbc4b2e96a38f33ec9e586bf1ff6285c62c04909dd3120065b484542317",
+        "sha256:a0bbb2f75e4988829901dcccf997fe8db23152cbe9a4e58200bce7cf2943248e",
         "sha256:a46be1944ff32439aba19ed98f55a807ca2f636c70b17aaa2aa096042da9de19",
         "sha256:b02de20685965f88435160b13cf93187d6433c09a55a1bdf5ef2435108327248",
         "sha256:e59174e4c293d5cfc9a073f8f7a07297eb30e1bb377b0b789d81c8411a052a7b",
@@ -606,6 +614,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "b956d1d6cc59621cd378e6184021594071a54686",
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
         "d7ce016",
+        "dcbd1ac",
         "dce5ab1",
         "ebd9503",
         "ed093ffa9a3eb366e6beb979d5d10451b6d6b9c5",
@@ -613,14 +622,18 @@ aiprov:verificationState a owl:ObjectProperty ;
         "f80a31d" .
 
 <https://w3id.org/aiprov/prov/entity/CITATION-cff> a aiprov:Artefact ;
-    prov:wasAttributedTo agent:claude-opus-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/release-0-2-0-metadata>,
+    prov:wasAttributedTo agent:claude-opus-5-5,
+        agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030>,
+        <https://w3id.org/aiprov/prov/activity/release-0-2-0-metadata>,
         <https://w3id.org/aiprov/prov/activity/zenodo-archive> ;
-    aiprov:contentHash "sha256:669f7c20a9c1d09fc96733b65b021500711b3fb2cdb9590edc9a319c25b49973",
+    aiprov:contentHash "sha256:664038c410804421b6d9b08a4b510636dae9aa7af2b0e65871cc72aacc321fd3",
+        "sha256:669f7c20a9c1d09fc96733b65b021500711b3fb2cdb9590edc9a319c25b49973",
         "sha256:ade75c31a6cede035a63b75b4fd1d8e86610c5d47947cf917774b9f7384cba72" ;
     aiprov:filePath "CITATION.cff" ;
     aiprov:gitCommit "11158d7c70ef3b2b1eb5e346cdee41d8418f4b17",
-        "971364ac8a4d8ed17eae6fafe68895502f48dbc6" .
+        "971364ac8a4d8ed17eae6fafe68895502f48dbc6",
+        "dcbd1ac" .
 
 <https://w3id.org/aiprov/prov/entity/CONTRIBUTING-md> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -718,6 +731,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         <https://w3id.org/aiprov/prov/activity/2026-12-20-refusal-kinds-71>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-answer-step-reconcile>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
         <https://w3id.org/aiprov/prov/activity/orchestration-extension>,
         <https://w3id.org/aiprov/prov/activity/work-span-vs-record-time> ;
@@ -725,6 +739,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:20b1222944162961e91b0d44181ff9fd56d04a5340c0cafb78241748d15e0e13",
         "sha256:2ef5623d42986eeb5c2b13c6e7211cfe25cce3ac8ef8460c074f272b58ee7fe9",
         "sha256:34311939408f77bbb60f5eca37a82d2e5db377d37a12972ed6839a51b97b13ac",
+        "sha256:38b74ff9dde8094b86223b42c251284e7335b7b021951bd4fd14e15d0797ee69",
         "sha256:4771d7fd3964ff52c9d7ff6ba87065ae54c2987ebcf2d1b63beff14796555d0f",
         "sha256:4a11763782f160fb55c74c0deaac8f4c6ae6567b6ada89d11a52dd9b8d223182",
         "sha256:4c517bc497c9770b7d040888df34f4e5b6a004eb9328a01c3afe69857dda4423",
@@ -741,6 +756,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "sha256:a7aa13f5acdc03c23e6c13f0797df182c6e0e717a952ad31eed7bdc005d70f55",
         "sha256:ae6aaef5dda5b59fb9a342e800be949da353165a2af55e4d8b6a1d0c69c88d69",
         "sha256:b40b54e4fb890abf2d4e3f8c9640628c38ca6057992fbf035ae2ef47dbf689ad",
+        "sha256:b815e8144ae4250f120db1b499f96c6a0e3e89779ff099cdbb3380ce25d05937",
         "sha256:c3d28fa32a395d26231fabe7672b8b770c78e69e3f2ac3e080dcff2a682e973a",
         "sha256:c529738145a2299b23ab824a8bdd45b2efc58e4712fdb139a197660b77e60a8e",
         "sha256:c5b84a596e0fd81ff2b976b54f868805fadef11c006b5ff5af0d18c8f4f4a15f",
@@ -771,6 +787,7 @@ aiprov:verificationState a owl:ObjectProperty ;
         "b956d1d6cc59621cd378e6184021594071a54686",
         "d4222f8482a2167f9a5d58a940f5c4e5428cd267",
         "dafec5fcc08d6b0d60726f9dce3794ff2e485f25",
+        "dcbd1ac",
         "ed093ffa9a3eb366e6beb979d5d10451b6d6b9c5",
         "f80a31d",
         "fbddc41" .
@@ -863,14 +880,18 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:gitCommit "1f8bf61" .
 
 <https://w3id.org/aiprov/prov/entity/codemeta-json> a aiprov:Artefact ;
-    prov:wasAttributedTo agent:claude-opus-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/release-0-2-0-metadata>,
+    prov:wasAttributedTo agent:claude-opus-5-5,
+        agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030>,
+        <https://w3id.org/aiprov/prov/activity/release-0-2-0-metadata>,
         <https://w3id.org/aiprov/prov/activity/zenodo-archive> ;
     aiprov:contentHash "sha256:57c284801f2a7e28f6839f389c8176b010d5a6a80368870d54f10e9ba7d55cae",
+        "sha256:62adfcb9bd70e1a6868704500dc87a806fc89d9981f1f220baa74ed450252251",
         "sha256:f76a18fb03b26910a20221ef4977fd95514ab9d069a774f3ff75f85974566587" ;
     aiprov:filePath "codemeta.json" ;
     aiprov:gitCommit "11158d7c70ef3b2b1eb5e346cdee41d8418f4b17",
-        "971364ac8a4d8ed17eae6fafe68895502f48dbc6" .
+        "971364ac8a4d8ed17eae6fafe68895502f48dbc6",
+        "dcbd1ac" .
 
 <https://w3id.org/aiprov/prov/entity/decision-bad-ttl> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -1257,10 +1278,13 @@ aiprov:verificationState a owl:ObjectProperty ;
 
 <https://w3id.org/aiprov/prov/entity/test_migrate-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version> ;
-    aiprov:contentHash "sha256:ae6a62c7b09bab044eb7bb58cb21f55eb5382c8bf994eb855ad9b27800bb190a" ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-migrate-schema-version>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030> ;
+    aiprov:contentHash "sha256:2a73803f886fde418a065b8372b198ea3127b2cad8bef55fe5d795efed6c9511",
+        "sha256:ae6a62c7b09bab044eb7bb58cb21f55eb5382c8bf994eb855ad9b27800bb190a" ;
     aiprov:filePath "tests/test_migrate.py" ;
-    aiprov:gitCommit "b956d1d6cc59621cd378e6184021594071a54686" .
+    aiprov:gitCommit "b956d1d6cc59621cd378e6184021594071a54686",
+        "dcbd1ac" .
 
 <https://w3id.org/aiprov/prov/entity/test_model_answers-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -1355,6 +1379,20 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:contentHash "sha256:540c623a9f4fd8411c61911733a85262679e435bfef4c0149d39c68a7639d5df" ;
     aiprov:filePath "tests/fixtures/unregistered-agent.ttl" ;
     aiprov:gitCommit "1ddf1a3" .
+
+<https://w3id.org/aiprov/prov/entity/uv-lock> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030> ;
+    aiprov:contentHash "sha256:15a907d2ebc76919c4dc2a1c7a3b6f5447075acb3f093751872c0f0e0948780c" ;
+    aiprov:filePath "uv.lock" ;
+    aiprov:gitCommit "dcbd1ac" .
+
+<https://w3id.org/aiprov/prov/entity/v0-3-0-ttl> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030> ;
+    aiprov:contentHash "sha256:7ac0b1deea39272b19be1cdc2b0a9da432cd8cabf69561cf50e42405f7ea375b" ;
+    aiprov:filePath "tests/fixtures/versions/v0.3.0.ttl" ;
+    aiprov:gitCommit "dcbd1ac" .
 
 verif:human-confirmed a aiprov:VerificationState ;
     rdfs:label "human-confirmed"@en ;
@@ -1656,10 +1694,6 @@ aiprov:AIAgent a owl:Class ;
     rdfs:comment "An LLM- or ML-driven agent participating in artefact production."@en ;
     rdfs:subClassOf prov:SoftwareAgent .
 
-aiprov:Build a owl:Class ;
-    rdfs:comment "Deterministic build/compile/CI activity."@en ;
-    rdfs:subClassOf prov:Activity .
-
 <https://w3id.org/aiprov/prov/activity/2026-10-30-multi-model-answers> a aiprov:AuthoringPass ;
     rdfs:label "Issue 9: modelRole, fallbackOf/fallbackReason, routedBy, judge with Score; log options, report section, two validate FAIL rules, fixture and six tests; no telemetry recorded"@en ;
     prov:endedAtTime "2026-10-30T20:13:18.086459+01:00"^^xsd:dateTime ;
@@ -1699,6 +1733,10 @@ agent:claude-opus-alias a aiprov:AIAgent ;
     foaf:name "Claude Opus (requested by alias through a gateway; served model not established)" ;
     aiprov:model "opus"^^xsd:string ;
     aiprov:provider "gateway alias"^^xsd:string .
+
+aiprov:Build a owl:Class ;
+    rdfs:comment "Deterministic build/compile/CI activity."@en ;
+    rdfs:subClassOf prov:Activity .
 
 aiprov:Source a owl:Class ;
     rdfs:subClassOf prov:Entity .
@@ -1756,6 +1794,13 @@ aiprov:Source a owl:Class ;
     prov:endedAtTime "2026-10-31T15:01:20.907806+01:00"^^xsd:dateTime ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-10-31T15:01:20.907842+01:00"^^xsd:dateTime .
+
+<https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030> a aiprov:Build ;
+    rdfs:label "v0.3.0 cut: consolidate the three Unreleased CHANGELOG blocks into the dated 0.3.0 section (entries preserved, wording reconciled with the merged state), sync the two schema comment copies (issue 51, 25, 58), add the version fixture, CITATION and codemeta"@en ;
+    prov:endedAtTime "2026-12-21T07:18:19.522145+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-21T07:18:19.522199+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-f5934f98"^^xsd:string .
 
 <https://w3id.org/aiprov/prov/activity/orchestration-extension> a aiprov:AuthoringPass ;
     rdfs:label "Orchestration (multi-agent runs): schema terms, CLI flags, validator rules, report section, tests (refs #2)"@en ;

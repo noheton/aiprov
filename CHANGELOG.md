@@ -1,66 +1,24 @@
 # Changelog
 
-## Unreleased
-- Breaking (issue 48): the rungs `human-confirmed` and `human-read` are merged into one human-only rung `human-verified` (position 5). The old names and `lit-read` stay accepted as aliases. A new promotion to the rung records `aiprov:checkDepth` (`spot-check` or `full-read`), given with `promote --check-depth`; it is required, a legacy rung name implies it (human-confirmed: spot-check, human-read and lit-read: full-read). Needs a minor bump with a migration note; existing graphs keep reading.
+## 0.3.0 — 2026-12-21
+The schema reaches 0.3.0 (SCHEMA_VERSION since the 0.2.0 cut): the open proposals of the 0.2.0 plan land as
+additive changes, and one breaking change consolidates the human-only rungs. Additive changes keep older
+graphs validating; the breaking one and the upgrade path are named first.
+
+- Breaking (issue 48): the rungs `human-confirmed` and `human-read` are merged into one human-only rung `human-verified` (position 5). The old names and `lit-read` stay accepted as aliases. A new promotion to the rung records `aiprov:checkDepth` (`spot-check` or `full-read`), given with `promote --check-depth`; it is required, a legacy rung name implies it (human-confirmed: spot-check, human-read and lit-read: full-read). Upgrade: run `provlog validate`, then `provlog migrate` - the migration moves nodes off the deprecated `source-vendored` rung, adds the 0.3.0 vocabulary and stamps the schema version; graphs written before 0.3.0 keep reading, the retired rung names and the kind-less refusals stay valid.
 - Schema (issue 71): refusals of every gate. `aiprov:refusalKind` (scheme `aiprov:RefusalKinds`: `human-only-rung`,
   `tool-permission`, `guardrail`, `classifier`), `aiprov:refusedBy` (the gate), `aiprov:refusalRule`,
   `aiprov:refusalReason`. `provlog refusal` writes a denied tool call, an ask-rule stop or a classifier verdict;
   `claim`, `source` and `promote` keep `--record-refusals` and now also write the kind. `validate` fails an unknown
   kind, a refusal with neither the refused agent nor the gate, a non-human-only refusal that carries a rung, a
-  human-only-rung refusal with a step other than claim/source/promote or without its rung, a human-only rung refused
+  human-only-rung refusal with a step other than claim/source/promote/answer or without its rung, a human-only rung refused
   for a registered human, and a multi-line reason; `report` and the dashboard show the refusals per kind. Additive: a
   refusal without a kind reads as `human-only-rung`, so graphs written before the change validate unchanged;
   the migration step is the vocabulary refresh, the version bump belongs to the release.
 - Reasons of activities as claims: `claim --reason-source --reason-ref`, `aiprov:reasonSource`, `aiprov:reasonRef`, validator check (#51).
-
-## 0.1.0 — 2026-10-23
-Archived on Zenodo: 10.5281/zenodo.23651334 (concept 10.5281/zenodo.23651333).
-First packaged release. Content identical to the aiprov skill bundle generalised from F(AI)²R:
-- `schema/aiprov-schema.ttl` — agents, activities, telemetry attributes, claims, sources,
-  verification ladder (`unverified … human-read`; `source-vendored` present, see 0.2 plan).
-- `provlog` CLI: init, agent, log, claim, validate, report, search, source, promote, extract.
-- `aiprov-dashboard`: self-contained HTML ledger from a graph.
-- Namespace `https://w3id.org/aiprov/ns#` (w3id registration pending at release time).
-
-## 0.2.0-rc.1 — 2026-10-24
-Release candidate, pinned by the thesis repository and its verification slices. Orchestration (multi-agent runs):
-Additive; legacy graphs validate unchanged.
-- Schema: `aiprov:Orchestration` (a `prov:Activity`), `aiprov:plannedRole`, `aiprov:plannedAgent`, `aiprov:role`.
-  Delegation uses PROV-O: `prov:actedOnBehalfOf` (agent → orchestrator), `prov:wasInformedBy` (sub-activity → orchestration).
-- `provlog agent --acted-on-behalf-of`; `provlog log --orchestration --planned-role --planned-agent`,
-  `--informed-by`, `--role`. The logger refuses planned agents that are not registered yet and sub-activities
-  outside the declared plan (agent or role).
-- `validate`: dangling `wasInformedBy`, sub-activities outside the plan, sub-activities logged before their
-  orchestration (all FAIL). `report`: sub-activities and reported tokens per orchestration, so a cascade is not
-  counted as many independent AI activities.
-- Found by a multi-agent review of this change (three lenses, adversarial verification) and fixed: re-logging an
-  orchestration or any activity linked to one is refused (it widened the plan and made valid runs fail), an activity
-  cannot be informed by itself, and omitting `--agent`/`--role` no longer bypasses a declared plan (logger and
-  validator).
-
-- `provlog merge --from SHARD...` for sharded logging: each agent of a run writes into its own copy of the graph
-  (parallel writers to one file overwrite each other); the dispatcher unions the shards, append-only. A shard is
-  refused if it edits the plan or timing of an orchestration already in the main graph, contains blank nodes, or
-  introduces any new `validate` failure; accepted shards are still merged. Verification states are normalised to the
-  highest rung, because `promote` in a second shard leaves the older state behind in the union. `--dry-run` writes nothing.
-
-- Hardening of `merge` and the plan after a second multi-agent review (nine agents that logged themselves into
-  shards; 8 findings reported, 6 verified, 3 confirmed, 3 refuted): the regression check now compares the offending
-  nodes, not only the failure counts (fixing one failure while adding another is refused); a human-only rung in a
-  shard without a human promotion is refused; a shard that demotes a node, retypes an existing node, or is unreadable
-  is refused with a reason instead of crashing; states outside the ladder (`contested`) are kept; a main graph with
-  blank nodes is named as the cause; shard order does not matter.
-- Plan bindings: `provlog log --orchestration --planned-agent ID:ROLE` ties an agent to one role
-  (`aiprov:plannedBinding`); before, any planned agent could act in any planned role.
-
-- The repository adopts its own method: `AGENTS.md` (rules for AI agents; `CLAUDE.md` imports it), a pull request
-  template with an AI-assistance block, a CI job `provenance` that validates `provenance.ttl`, and a test that does the
-  same locally.
-
-## Unreleased
 - `provlog --version` prints version and git commit (PEP 610 `direct_url.json`; `unknown` when none is recorded). `validate` prints the same line first. `promote` records `aiprov:validatorVersion` and `aiprov:validatorCommit` on its AuditPass (issue 25). Additive.
-- Schema (issue 5): checks. `aiprov:Check` (claim, source, locator, `excerptHash`, question, answer, `slice`, `prov:wasGeneratedBy` the preparation activity), `provlog check --parent <activity>` (any agent prepares, stored as `unanswered`) and `provlog answer` (humans only, refused for any other agent like the human-only rungs, write-once). The quote is never stored, only its sha256. Rule R6: `promote` to `human-confirmed` or `human-read` is refused for a claim with a check not answered `yes` by a registered human and for a check whose source has no vendored copy (`aiprov:vendoredFile`; a source still at the deprecated rung `source-vendored` counts as vendored during the deprecation period); `validate` fails malformed checks, answers by non-humans, and checks of claims at a human-only rung that are not answered `yes` or whose source has no vendored file; it warns about a check without a vendored file elsewhere and about a claim at a human-only rung without any check. The graph flag `aiprov:requireChecks` (`init --require-checks` / `migrate --require-checks`) turns that missing-checks warning into a failure and makes `promote` refuse a human-only promotion with no checks at all. `merge` rejects a shard that introduces a failing state of these rules (the missing-checks warning escalates only with the flag). `report` counts checks, their answer distribution and the median time from preparation to answer. Additive; graphs without checks validate unchanged, the migration step is unchanged and the vocabulary refresh adds the terms.
-- Schema (issue 11): canonical IRIs for the verification rungs. `aiprov:rung-<name>` for the seven rungs (position, label, `owl:sameAs` the project-namespace rung) and the flag `aiprov:canonicalRungs`. Opt-in: `provlog init --canonical-rungs` and `provlog migrate --canonical-rungs` set the flag, new records then use the canonical IRI, existing records keep theirs. `validate`, `report`, `promote`, `merge` and the dashboard read both forms as one rung. Scripts that match rung IRIs as strings must match both forms. The default for new graphs changes only in the next minor release. The `w3id.org` path must resolve before graphs reference it.
+- Schema (issue 5): checks. `aiprov:Check` (claim, source, locator, `excerptHash`, question, answer, `slice`, `prov:wasGeneratedBy` the preparation activity), `provlog check --parent <activity>` (any agent prepares, stored as `unanswered`) and `provlog answer` (humans only, refused for any other agent like the human-only rungs, write-once). The quote is never stored, only its sha256. Rule R6: `promote` to `human-verified` (the former `human-confirmed`/`human-read`) is refused for a claim with a check not answered `yes` by a registered human and for a check whose source has no vendored copy (`aiprov:vendoredFile`; a source still at the deprecated rung `source-vendored` counts as vendored during the deprecation period); `validate` fails malformed checks, answers by non-humans, and checks of claims at a human-only rung that are not answered `yes` or whose source has no vendored file; it warns about a check without a vendored file elsewhere and about a claim at a human-only rung without any check. The graph flag `aiprov:requireChecks` (`init --require-checks` / `migrate --require-checks`) turns that missing-checks warning into a failure and makes `promote` refuse a human-only promotion with no checks at all. `merge` rejects a shard that introduces a failing state of these rules (the missing-checks warning escalates only with the flag). `report` counts checks, their answer distribution and the median time from preparation to answer. Additive; graphs without checks validate unchanged, the migration step is unchanged and the vocabulary refresh adds the terms.
+- Schema (issue 11): canonical IRIs for the verification rungs. `aiprov:rung-<name>` for the six rungs (position, label, `owl:sameAs` the project-namespace rung) and the flag `aiprov:canonicalRungs`. Opt-in: `provlog init --canonical-rungs` and `provlog migrate --canonical-rungs` set the flag, new records then use the canonical IRI, existing records keep theirs. `validate`, `report`, `promote`, `merge` and the dashboard read both forms as one rung. Scripts that match rung IRIs as strings must match both forms. The default for new graphs changes only in the next minor release. The `w3id.org` path must resolve before graphs reference it.
 - Schema (issue 10): vendoring as a property. `aiprov:vendoredFile` (a source to an entity with `aiprov:filePath` and `aiprov:contentHash`) and `aiprov:vendoredAt`; the rung `source-vendored` is deprecated (`owl:deprecated true`, still readable). `provlog source --vendor FILE` stores path and sha256 and leaves the rung alone; `source` and `promote` refuse the deprecated rung. Migration 0.2.0 -> 0.3.0 moves a node at that rung to the highest earlier rung its promotions record, else to `unverified`, never upward, and marks that fallback with `aiprov:rungFallback`. `validate` fails a vendored file without path or hash and warns about a node still at the deprecated rung. Wrappers that test for the rung name `source-vendored` must read `vendoredFile` instead.
 - Schema (issue 12): role stand-ins and counts of omitted items. `aiprov:RoleStandIn` (a `prov:Agent`, disjoint with `prov:Person` and `aiprov:AIAgent`; `aiprov:role` names the role it stands for) for shared graphs that must not name persons, and `aiprov:omittedCount` (a non-negative integer on an activity or collection) for the items a cut-short list leaves out; it says nothing about those items. `provlog agent --type role --role R` (a stand-in carries no model, provider, ORCID or affiliation, and is never also a person, AI agent or tool, in either direction); `provlog log --omitted-count N`. A stand-in can never grant a human-only rung: `claim`, `source` and the promotion step refuse it through the existing registered-person check, and `validate` fails a promotion associated with one. `validate` also fails a stand-in typed as another agent kind and an omitted count that is negative or not an integer. `aiprov:role` loses its `prov:Activity` domain, because it now also describes agents. Additive; the migration step is unchanged, the vocabulary refresh adds the terms. Graphs without stand-ins validate unchanged.
 - Schema (issue 15): the bulk telemetry tier. `aiprov:TelemetryChain` (`prov:wasAttributedTo` the anchoring agent, `aiprov:chainHead`, `aiprov:chainLength`) and the new command `provlog bulk append|verify|anchor`: bulk records (requests, tool runs) go to a JSONL file in which every line hashes the line before it, and the graph records only the head after N records, so volume does not inflate the graph and the chain stays checkable (`verify --anchor` finds a changed, removed or reordered earlier record; records appended since are allowed). `append` reads only the last line and holds a file lock, so a write costs the same at any size; the tool adds no time and no token numbers. `validate` fails an anchor without one valid head, a length of at least 1 and an author; `report` lists anchors. Not part of this change, by the owner's decision: shards of the graph, the derived query index, and a canonical whole-graph hash. Additive; the migration step is unchanged, the vocabulary refresh adds the terms. Graphs without chains validate unchanged.
@@ -118,11 +76,56 @@ Additive; legacy graphs validate unchanged.
   no longer slip past the check or become a different state in the graph; the refusal for a missing `--agent` reads clearly.
   Documented limits: the check trusts the registration (an agent can register itself as a human with `agent --type human`), and a
   human's `claim --state human-read` leaves no promotion record (use `promote`).
+- History rewrite and repository import (#58): `provlog rewrite` records an `aiprov:HistoryRewrite` (old head, new head, the
+  `git filter-repo` commit map as a hashed `aiprov:CommitMap` entity, removed path patterns, server-side cleanup) and links every
+  commit the graph references with `aiprov:rewrittenAs`; `provlog import` records an `aiprov:RepositoryImport` whose root commit
+  `prov:wasDerivedFrom` the source commit. `validate` fails a rewrite without a hashed map and self-links. The map file itself and its
+  path never enter the graph.
 
-## 0.2.0 — planned
-Session types; vendoring as a property (`vendoredFile`, rung deprecated, migration script);
-model identity for local models; OTel ingest; source attribution and self-citation rule.
-Tracked as issues; nothing lands before the first external consumer has reviewed #0.
+
+## 0.1.0 — 2026-10-23
+Archived on Zenodo: 10.5281/zenodo.23651334 (concept 10.5281/zenodo.23651333).
+First packaged release. Content identical to the aiprov skill bundle generalised from F(AI)²R:
+- `schema/aiprov-schema.ttl` — agents, activities, telemetry attributes, claims, sources,
+  verification ladder (`unverified … human-read`; `source-vendored` present, see 0.2 plan).
+- `provlog` CLI: init, agent, log, claim, validate, report, search, source, promote, extract.
+- `aiprov-dashboard`: self-contained HTML ledger from a graph.
+- Namespace `https://w3id.org/aiprov/ns#` (w3id registration pending at release time).
+
+## 0.2.0-rc.1 — 2026-10-24
+Release candidate, pinned by the thesis repository and its verification slices. Orchestration (multi-agent runs):
+Additive; legacy graphs validate unchanged.
+- Schema: `aiprov:Orchestration` (a `prov:Activity`), `aiprov:plannedRole`, `aiprov:plannedAgent`, `aiprov:role`.
+  Delegation uses PROV-O: `prov:actedOnBehalfOf` (agent → orchestrator), `prov:wasInformedBy` (sub-activity → orchestration).
+- `provlog agent --acted-on-behalf-of`; `provlog log --orchestration --planned-role --planned-agent`,
+  `--informed-by`, `--role`. The logger refuses planned agents that are not registered yet and sub-activities
+  outside the declared plan (agent or role).
+- `validate`: dangling `wasInformedBy`, sub-activities outside the plan, sub-activities logged before their
+  orchestration (all FAIL). `report`: sub-activities and reported tokens per orchestration, so a cascade is not
+  counted as many independent AI activities.
+- Found by a multi-agent review of this change (three lenses, adversarial verification) and fixed: re-logging an
+  orchestration or any activity linked to one is refused (it widened the plan and made valid runs fail), an activity
+  cannot be informed by itself, and omitting `--agent`/`--role` no longer bypasses a declared plan (logger and
+  validator).
+
+- `provlog merge --from SHARD...` for sharded logging: each agent of a run writes into its own copy of the graph
+  (parallel writers to one file overwrite each other); the dispatcher unions the shards, append-only. A shard is
+  refused if it edits the plan or timing of an orchestration already in the main graph, contains blank nodes, or
+  introduces any new `validate` failure; accepted shards are still merged. Verification states are normalised to the
+  highest rung, because `promote` in a second shard leaves the older state behind in the union. `--dry-run` writes nothing.
+
+- Hardening of `merge` and the plan after a second multi-agent review (nine agents that logged themselves into
+  shards; 8 findings reported, 6 verified, 3 confirmed, 3 refuted): the regression check now compares the offending
+  nodes, not only the failure counts (fixing one failure while adding another is refused); a human-only rung in a
+  shard without a human promotion is refused; a shard that demotes a node, retypes an existing node, or is unreadable
+  is refused with a reason instead of crashing; states outside the ladder (`contested`) are kept; a main graph with
+  blank nodes is named as the cause; shard order does not matter.
+- Plan bindings: `provlog log --orchestration --planned-agent ID:ROLE` ties an agent to one role
+  (`aiprov:plannedBinding`); before, any planned agent could act in any planned role.
+
+- The repository adopts its own method: `AGENTS.md` (rules for AI agents; `CLAUDE.md` imports it), a pull request
+  template with an AI-assistance block, a CI job `provenance` that validates `provenance.ttl`, and a test that does the
+  same locally.
 
 ## 0.2.0 — 2026-10-25
 Archived on Zenodo: 10.5281/zenodo.23651340 (concept 10.5281/zenodo.23651333).
@@ -138,10 +141,3 @@ Everything of 0.2.0-rc.1, plus:
 - First release archived on Zenodo, together with 0.1.0 under one concept DOI.
 
 Not in 0.2.0: the open proposals and bugs (#8 to #17, #21 to #25), planned for 0.3.0.
-
-## Unreleased
-- History rewrite and repository import (#58): `provlog rewrite` records an `aiprov:HistoryRewrite` (old head, new head, the
-  `git filter-repo` commit map as a hashed `aiprov:CommitMap` entity, removed path patterns, server-side cleanup) and links every
-  commit the graph references with `aiprov:rewrittenAs`; `provlog import` records an `aiprov:RepositoryImport` whose root commit
-  `prov:wasDerivedFrom` the source commit. `validate` fails a rewrite without a hashed map and self-links. The map file itself and its
-  path never enter the graph.
