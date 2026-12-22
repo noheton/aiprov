@@ -80,8 +80,37 @@ def load() -> Graph:
     return g
 
 
+def _register_stable_turtle() -> None:
+    """Turtle with a content-independent subject order (issue 81). rdflib orders subjects by how often a node is
+    referenced as an object, so adding one activity that mentions an existing agent or class moved that unchanged
+    block. Here subjects are ordered by IRI (blank nodes last), so adding a node changes only that node's lines.
+    Predicates and objects are already sorted by rdflib. The graph is unchanged (isomorphic); only the text order is."""
+    from rdflib import BNode, plugin
+    from rdflib.plugins.serializers.turtle import TurtleSerializer
+    from rdflib.serializer import Serializer
+
+    class StableTurtleSerializer(TurtleSerializer):
+        def orderSubjects(self):
+            seen, subjects = set(), []
+            for cls in self.topClasses:
+                members = sorted(self.store.subjects(RDF.type, cls))
+                subjects.extend(members)
+                for m in members:
+                    self._topLevels[m] = True
+                    seen.add(m)
+            rest = [x for x in self._subjects if x not in seen]
+            rest.sort(key=lambda x: (isinstance(x, BNode), str(x)))
+            return subjects + rest
+
+    globals()["StableTurtleSerializer"] = StableTurtleSerializer
+    plugin.register("aiprov-turtle", Serializer, __name__, "StableTurtleSerializer")
+
+
+_register_stable_turtle()
+
+
 def save(g: Graph) -> None:
-    g.serialize(GRAPH, format="turtle")
+    g.serialize(GRAPH, format="aiprov-turtle")
 
 
 def now() -> Literal:
@@ -2797,7 +2826,7 @@ def cmd_extract(a) -> None:
                            or "verification" in str(o_).lower()
                            or str(p_).endswith("source")):
             out.add((s_, p_, o_))
-    out.serialize(a.out, format="turtle")
+    out.serialize(a.out, format="aiprov-turtle")
     print(f"extract: {len(seeds)} seeds -> {len(keep)} nodes, "
           f"{len(out)}/{len(g)} triples -> {a.out}")
     if a.dashboard:
