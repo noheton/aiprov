@@ -1424,18 +1424,40 @@ def _tool_version() -> str:
         return __version__
 
 
+_ARCHIVE_URL = re.compile(r"^https://github\.com/noheton/aiprov/archive/(?:refs/heads/)?([0-9a-f]{40})\.(?:tar\.gz|zip)$")
+_SHA40 = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _commit_from_install(direct_url_json, embedded: str = "") -> str:
+    """Commit of the installed package, or "unknown". Sources in order of trust (issue 82):
+    PEP 610 `vcs_info.commit_id` (the installer checked out that commit), the value `git archive` substituted
+    into `_commit.py` (export-subst; an unsubstituted `$Format:` placeholder is ignored), and the sha in a
+    GitHub archive URL of this repository (the installer's claim, so the least reliable). Never a guess."""
+    try:
+        data = json.loads(direct_url_json) if direct_url_json else {}
+        cid = (data.get("vcs_info") or {}).get("commit_id")
+        if cid:
+            return str(cid)
+    except Exception:  # noqa: BLE001 - malformed record: fall through to the other sources
+        data = {}
+    if _SHA40.match(embedded or ""):
+        return embedded
+    m = _ARCHIVE_URL.match(str(data.get("url", ""))) if isinstance(data, dict) else None
+    return m.group(1) if m else "unknown"
+
+
 def _tool_commit() -> str:
-    """Git commit the installed package was built from (PEP 610 direct_url.json), or "unknown"."""
+    """Git commit the installed package was built from (git install, archive, or archive URL), or "unknown"."""
     try:
         from importlib.metadata import distribution
         raw = distribution("aiprov").read_text("direct_url.json")
-        if raw:
-            cid = (json.loads(raw).get("vcs_info") or {}).get("commit_id")
-            if cid:
-                return str(cid)
-    except Exception:  # noqa: BLE001 - not installed, or no direct_url.json: never guess
-        pass
-    return "unknown"
+    except Exception:  # noqa: BLE001 - not installed: no record
+        raw = None
+    try:
+        from aiprov._commit import COMMIT as embedded
+    except Exception:  # noqa: BLE001 - module missing: no embedded value
+        embedded = ""
+    return _commit_from_install(raw, embedded)
 
 
 def _version_line() -> str:
