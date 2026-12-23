@@ -16,6 +16,31 @@ Works for code, documents, data pipelines, CAD, AAS submodels — any AI-in-the-
 Namespace: `https://w3id.org/aiprov/ns#` · Generalised from
 [F(AI)²R](https://github.com/noheton/f-ai-r) (arXiv:2607.25637).
 
+## Why provenance?
+
+The infinite-monkey theorem counts only the generating side: given enough random keystrokes, the complete works of
+Shakespeare appear. It does not budget for the reader who has to find out whether they did. The April-Fools memo
+RFC 2795, "The Infinite Monkey Protocol Suite" ([Christey 2000](https://doi.org/10.17487/rfc2795)), asks this in its
+introduction ("how would anybody be able to know?") and answers with a reviewer role that matches transcripts against
+a reference annex and a protocol that coordinates many writers. Generative AI has made the writers cheap; the reader
+is still a person with a fixed amount of attention.
+
+The anecdote is itself a small provenance case. The line about six apes and the works of Shakespeare is often attached
+to the Huxley–Wilberforce debate of 1860; that attribution is disputed, and we have not checked a primary source for it, so
+we do not rely on it. Passing a quotation on without its source is the failure aiprov is built to make visible:
+a claim without a parent.
+
+aiprov records the reading side. Every non-trivial AI statement is a claim at the rung `unverified`, or at
+`ai-confirmed` when an AI checked the source content (the highest rung an AI may grant). Only a registered human can
+move a claim to the human rungs (`human-verified`, with `human-read` and `human-confirmed` as aliases and the depth
+of the check recorded), and `validate` fails a graph in which an AI did. The graph then states how much of the text
+was written by whom, how much was checked by whom, and at what depth, and the counts per rung make the reading effort
+visible.
+
+The analogy has a limit. Monkey output is random, so a reader's task is to recognise the rare hit. AI output is not
+random: its errors are plausible, which makes skim-reading unreliable. The ladder is therefore not a promise that
+everything was read; it tells a reader where targeted, evidenced human review is still missing.
+
 ## Install
 ```bash
 uv add "aiprov @ git+https://github.com/noheton/aiprov@v0.2.0"   # or: pip install git+…@v0.2.0
