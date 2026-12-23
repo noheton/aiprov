@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fix (issue 82): `provlog --version`, the `validate` header and `validatorCommit` on promotions report the commit for installs from a GitHub archive URL, where they printed `unknown`. Order of trust: PEP 610 `vcs_info`, then the value `git archive` substitutes into `src/aiprov/_commit.py` (`export-subst`; works for archives, sdists and vendored copies), then the sha in a `github.com/noheton/aiprov/archive/<40-hex>` URL; otherwise `unknown`. `site/build.py` uses the same function. No schema change, no migration: existing graphs keep their recorded `validatorCommit`, only new promotions get a real value instead of `unknown`. A wrapper that pins aiprov needs no change; moving the pin is optional.
+
 ## 0.3.0 — 2026-12-21
 The schema reaches 0.3.0 (SCHEMA_VERSION since the 0.2.0 cut): the open proposals of the 0.2.0 plan land as
 additive changes, and one breaking change consolidates the human-only rungs. Additive changes keep older

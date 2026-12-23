@@ -293,10 +293,9 @@ def terminal(results: list[tuple[int, list[str], int, str]]) -> str:
 def aiprov_version() -> str:
     """Package version and commit: from the git install record, the CI environment or the working tree."""
     dist = md.distribution("aiprov")
-    try:
-        commit = json.loads(dist.read_text("direct_url.json") or "{}").get("vcs_info", {}).get("commit_id", "")
-    except json.JSONDecodeError:
-        commit = ""
+    from aiprov.provlog import _tool_commit
+    commit = _tool_commit()
+    commit = "" if commit == "unknown" else commit
     if not commit:
         commit = os.environ.get("GITHUB_SHA", "")
     if not commit:
