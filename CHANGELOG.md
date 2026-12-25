@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-25
+Correction: 15 commits in 0.3.0 and five activities in its provenance graph (2026-12-20 and 2026-12-21) name Claude Sonnet 5.5. Gateway records show that the requests were answered by a substitute model, glm-5.3-flash. The original entries are kept; corrective entries were added.
+
+- Commits of 0.3.0 concerned: adf1002, db64d5d, 9966a22, b323f9e, 41b3638, dfc7d28, 9d57a2d, 5ce973f, 49002a2, 31b4ac5, 0387cfa, dcbd1ac, 1bc67cd, 1644389, cce8e96.
+- Activities concerned: `2026-12-20-checks-issue-5`, `2026-12-21-checks-issue-5-fix`, `2026-12-21-checks-answer-step-reconcile`, `2026-12-21-rung-consolidation-rebase`, `2026-12-21-release-cut-030`. The corrective entries in `provenance.ttl` only add; no existing entry changed (issue 98).
+- Separately, five commits of 2026-12-25 (4633ac2, 2948399, 19a0dba, 08ee6ee, 7260ec3) name Claude Opus 5.5 in their trailer while Claude Sonnet 5.5 answered; the graph records this as well.
+- No schema change: `SCHEMA_VERSION` stays 0.3.0. Version metadata (package, `CITATION.cff`, `codemeta.json`, README install line) is 0.3.1; the version DOI follows the Zenodo archive.
+
+Changes since 0.3.0:
 - Fix (issue 94): `scripts/zenodo_release.py` no longer stops on a published record that the authenticated deposition listing (`status=draft`) also returns (submitted, state `done`, id among the published versions); it is skipped and logged, never deleted. A submitted entry in state `inprogress` (a published record with an open edit) or a foreign draft still stops the run, and the error now names the state. No schema change.
 - Fix (issue 76): `provlog source` without `--state` keeps the rung of an existing source instead of resetting it to `unverified`, as the help text of `--vendor` already promised ("the rung is not changed"). Only a new source starts at `unverified`; `--state` and `--verify` still set the rung, the human-only refusal is unchanged and nothing here can grant a rung. A legacy rung alias on a stored node (e.g. `retrieved`, `human-read`) is left as written by `--vendor` and read as its canonical rung by `--verify`. No schema change, no migration.
 - CI (issue 94): the workflow `zenodo` archives every published release on Zenodo as a new version of the concept record 10.5281/zenodo.23651333 (`scripts/zenodo_release.py`; also by hand for an existing tag, dry run by default) and opens a pull request that records the version DOI. Release steps in `CONTRIBUTING.md`. No schema change.

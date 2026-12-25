@@ -2,5 +2,5 @@
 
 Namespace: https://w3id.org/aiprov/ns#   Schema: schema/aiprov-schema.ttl
 """
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 NAMESPACE = "https://w3id.org/aiprov/ns#"
