@@ -30,6 +30,8 @@ class FakeZenodo:
         self.next_id = 200
         for d in drafts:
             self.deps[d["id"]] = self._dep(d["id"], d.get("version"), d.get("submitted", False))
+            if "state" in d:
+                self.deps[d["id"]]["state"] = d["state"]
         self.fail, self.bad_md5, self.conceptdoi, self.publish_lost = fail or {}, bad_md5, conceptdoi, publish_lost
         self.calls = []
 
@@ -52,7 +54,8 @@ class FakeZenodo:
         if method == "GET" and path.startswith("/records/"):
             return ok({"id": self.published[-1]["id"], "conceptrecid": zr.CONCEPT_RECID})
         if method == "GET" and path == "/deposit/depositions":
-            return ok([d for d in self.deps.values() if not d["submitted"]])
+            # like the real listing: status=draft also returns submitted entries (published records, open edits)
+            return ok(list(self.deps.values()))
         m = re.fullmatch(r"/deposit/depositions/(\d+)/actions/newversion", path)
         if m and method == "POST":
             if int(m[1]) != self.published[-1]["id"]:
@@ -302,7 +305,7 @@ def test_record_doi_rerun_after_failed_pr_creation(tmp_path):
     import shutil
     remote = tmp_path / "remote.git"
     seed = tmp_path / "seed"
-    sh = lambda cwd, *a, env=None: subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True, env=env)  # noqa: E501
+    sh = lambda cwd, *a, env=None: subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True, env=env)
     sh(tmp_path, "git", "init", "-q", "--bare", "-b", "main", str(remote))
     seed.mkdir()
     for n in ("CITATION.cff", "README.md", "CHANGELOG.md"):
@@ -330,7 +333,7 @@ def test_record_doi_rerun_after_failed_pr_creation(tmp_path):
                "DEFAULT_BRANCH": "main", "GH_FAIL": str(fail_flag),
                "GIT_AUTHOR_DATE": f"2026-12-25T10:0{n}:00Z", "GIT_COMMITTER_DATE": f"2026-12-25T10:0{n}:00Z"}
         return work, subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=work, env=env,
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True, check=False)
 
     _, first = run(1, fail=True)
     assert first.returncode == 1 and "could not be opened" in first.stdout + first.stderr
@@ -338,3 +341,28 @@ def test_record_doi_rerun_after_failed_pr_creation(tmp_path):
     assert second.returncode == 0, second.stderr
     head = sh(work, "git", "rev-parse", "HEAD").stdout.strip()
     assert sh(remote, "git", "rev-parse", "chore/zenodo-doi-0.3.0").stdout.strip() == head
+
+
+def test_published_record_in_the_draft_list_does_not_block(repo, tmp_path, capsys):
+    """The real listing of status=draft also returns published records (submitted, state done)."""
+    fake = FakeZenodo(drafts=[{"id": 102, "version": "0.2.0", "submitted": True, "state": "done"}])
+    out = tmp_path / "out"
+    assert run(repo, tmp_path, fake, "--yes", env={"ZENODO_TOKEN": TOKEN, "GITHUB_OUTPUT": str(out)}) == 0
+    assert "/deposit/depositions/102" not in fake.paths("DELETE")
+    assert "doi=10.5281/zenodo.200" in out.read_text()
+    assert "skipping deposition 102 (version '0.2.0', state 'done')" in capsys.readouterr().out
+
+
+def test_open_edit_of_a_published_record_stops_the_run(repo, tmp_path, capsys):
+    fake = FakeZenodo(drafts=[{"id": 102, "version": "0.2.0", "submitted": True, "state": "inprogress"}])
+    assert run(repo, tmp_path, fake, "--yes", env={"ZENODO_TOKEN": TOKEN}) == 1
+    err = capsys.readouterr().err
+    assert "state='inprogress'" in err and "open edit" in err and "https://zenodo.org/uploads" in err
+    assert not [c for c in fake.calls if c[0] in ("POST", "PUT", "DELETE")]
+
+
+def test_submitted_entry_unknown_to_the_public_listing_stops_the_run(repo, tmp_path, capsys):
+    fake = FakeZenodo(drafts=[{"id": 999, "version": "0.2.0", "submitted": True, "state": "done"}])
+    assert run(repo, tmp_path, fake, "--yes", env={"ZENODO_TOKEN": TOKEN}) == 1
+    assert "did not create" in capsys.readouterr().err
+    assert not [c for c in fake.calls if c[0] in ("POST", "PUT", "DELETE")]

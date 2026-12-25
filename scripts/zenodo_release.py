@@ -246,15 +246,25 @@ def discard(client: Client, draft_id, log) -> None:
 
 
 def publish_new_version(client: Client, *, concept: str, concept_doi: str, latest_id: int, latest_version: str,
-                        md: dict, file: pathlib.Path, md5: str, log) -> dict:
+                        md: dict, file: pathlib.Path, md5: str, log, versions: list[dict]) -> dict:
     version = md["version"]
+    published_ids = {v["id"] for v in versions}
     for d in concept_drafts(client, concept):
         dv = (d.get("metadata") or {}).get("version")
+        state = d.get("state")
+        if d.get("submitted") and state == "done" and d.get("id") in published_ids:
+            # the deposition listing also returns published records; they are not drafts and are never touched
+            log(f"skipping deposition {d.get('id')} (version {dv!r}, state {state!r}): a published record, no open edit")
+            continue
         if d.get("submitted") or dv not in {version, latest_version}:
+            hint = ""
+            if d.get("submitted") and state == "inprogress":
+                hint = ("; the published record has an open edit, publish or discard it at "
+                        "https://zenodo.org/uploads")
             raise ReleaseError(
                 f"deposition {d.get('id')} of this concept is an unpublished or edited draft (version {dv!r}, "
-                f"submitted={d.get('submitted')}) that this workflow did not create; finish or delete it at "
-                "https://zenodo.org/uploads, then run again")
+                f"state={state!r}, submitted={d.get('submitted')}) that this workflow did not create{hint}; "
+                "finish or delete it at https://zenodo.org/uploads, then run again")
         log(f"leftover draft {d['id']} (version {dv!r}) of an earlier run")
         client.call("DELETE", f"/deposit/depositions/{d['id']}")
     try:
@@ -384,7 +394,7 @@ def cmd_archive(a, env, transport, sleep) -> int:
             latest_version = next((v["version"] for v in versions if v["id"] == latest_id), None)
             result.update(publish_new_version(client, concept=a.concept_recid, concept_doi=a.concept_doi,
                                               latest_id=latest_id, latest_version=latest_version, md=md, file=file,
-                                              md5=md5, log=log))
+                                              md5=md5, log=log, versions=versions))
             log(f"published {a.tag}: DOI {result['doi']}, concept DOI {result['conceptdoi']}, sha256 {sha256}")
     write_outputs(result, env)
     return 0
