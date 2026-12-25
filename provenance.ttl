@@ -436,6 +436,18 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:recordedAtTime "2026-12-21T07:02:44.732944+01:00"^^xsd:dateTime ;
     aiprov:sessionId "thesis-agent-f5934f98"^^xsd:string .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90> a aiprov:Repair ;
+    rdfs:label "Fix issue 90: knowledgeCutoff month precision as xsd:gYearMonth, write-time check, validate FAIL/WARN, migrate retype, Python 3.10 load fix; tests in tests/test_knowledge_cutoff.py (content commit 1703b9f)"@en ;
+    prov:endedAtTime "2026-12-25T10:39:57.197024+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-25T10:39:57.197126+01:00"^^xsd:dateTime .
+
+<https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90-as-written> a aiprov:Repair ;
+    rdfs:label "Issue 90 follow-up: one non-normalising parse helper at every read of a user graph (merge shards, extract, vocabulary); merge test fails on Python 3.10 before, passes after (content commit bd8cf15)"@en ;
+    prov:endedAtTime "2026-12-25T10:39:58.302411+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-25T10:39:58.302499+01:00"^^xsd:dateTime .
+
 <https://w3id.org/aiprov/prov/activity/2026-12-25-readme-pin-87> a aiprov:AuthoringPass ;
     rdfs:label "README install line and status pinned to v0.3.0 (issue 87, PR 91); logged afterwards, the merge carried no graph entry"@en ;
     prov:endedAtTime "2026-12-25T09:57:56.238821+01:00"^^xsd:dateTime ;
@@ -694,6 +706,12 @@ agent:florian-krebs a aiprov:HumanAgent ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/fix-human-only-steps> ;
     aiprov:verificationState verif:unverified .
 
+<https://w3id.org/aiprov/prov/claim/c-knowledge-cutoff-310-normalize> a aiprov:Claim ;
+    rdfs:label "The Python 3.10 CI failure had one cause: on 3.10 rdflib 7.6.0 normalises the ill-typed literal \"2026-06\"^^xsd:date to \"2026-06-01\" while parsing, so validate and migrate no longer saw the legacy form; load() now parses with rdflib.NORMALIZE_LITERALS off. Reproduced under uv run --python 3.10; the new tests pass on 3.10 after the change."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90> ;
+    aiprov:verificationState verif:ai-confirmed .
+
 <https://w3id.org/aiprov/prov/claim/c-logging-instant-is-not-a-span> a aiprov:Claim ;
     rdfs:label "provlog recorded the moment a log line was appended in the field a reader takes for the duration of the work, and the consequence is misattribution rather than untidiness. Measured in a consuming repository on 2026-10-26: fourteen activities of one agent session carried prov:endedAtTime minus prov:startedAtTime of 0.35 to 1.27 seconds, for work whose real spans, derived from the first and last turn timestamps of the same session's harness record, were 916.6 and 444.4 seconds for two of the runs. The cause is that cmd_log wrote prov:endedAtTime as the current time unconditionally while --started was optional and seldom passed, so an activity logged in arrears is indistinguishable from one that genuinely took a second. This matters because the model in force can change inside a session through a reroute, a fallback or a manual switch, which was observed twice in one evening on the same session: attribution then follows the instant of logging rather than the window of work, and a perfectly valid graph can name the wrong model. The change is additive: aiprov:recordedAtTime is always written and states when the record was made, log --ended takes the end of the work and still defaults to now, and validate reports a session activity whose span is under a second or absent as a warning rather than a failure, because a genuinely short activity is possible and aiprov cannot distinguish the two. Records written before the change remain distinguishable by the absence of recordedAtTime. Thirty-four tests pass, two of them new and covering both directions. Not established: whether a sub-second threshold is the right boundary, and aiprov still has no way to obtain a true end time itself; it can only stop overwriting the field that would hold one."@en ;
     prov:wasAttributedTo agent:claude-opus-alias ;
@@ -711,6 +729,12 @@ agent:florian-krebs a aiprov:HumanAgent ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/merge-hardening> ;
     aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-merge-normalises-310> a aiprov:Claim ;
+    rdfs:label "On Python 3.10 with rdflib 7.6.0 the shard parse in merge normalised \"2026-06\"^^xsd:date to \"2026-06-01\" and merged that invented day into the main graph; reproduced by test_merge_keeps_a_legacy_month_as_written, which failed on 3.10 before the helper _parse_as_written and passes after."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90-as-written> ;
+    aiprov:verificationState verif:ai-confirmed .
 
 <https://w3id.org/aiprov/prov/claim/c-merge-tested> a aiprov:Claim ;
     rdfs:label "provlog merge unions shards append-only, refuses a shard that edits a frozen plan or adds a validation failure, still merges the other shards, and leaves one verification state per node; 14 tests pass on Python 3.10 and 3.13."@en ;
@@ -734,6 +758,12 @@ agent:florian-krebs a aiprov:HumanAgent ;
     rdfs:label "The full test suite (76 tests, Python 3.12 locally) passes with the change; the 3.10 matrix runs in CI."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-11-03-messages-43> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-opus-trailer-mismatch> a aiprov:Claim ;
+    rdfs:label "Commits 4633ac2, 2948399, 19a0dba and 08ee6ee on main carry the trailer 'Claude Opus 5.5' although the threads ran on claude-sonnet-5-5 according to the Paseo runtime info; cause: wrong trailer text in the coordinator's brief; the history is not rewritten."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90> ;
     aiprov:verificationState verif:unverified .
 
 <https://w3id.org/aiprov/prov/claim/c-orch-prov-semantics> a aiprov:Claim ;
@@ -1750,6 +1780,15 @@ agent:florian-krebs a aiprov:HumanAgent ;
     aiprov:filePath "tests/test_human_steps.py" ;
     aiprov:gitCommit "04918ce298b60d3286e7f2348b92648f811d2560",
         "f4b910ad445f6084d8273fc1c909336c137089e0" .
+
+<https://w3id.org/aiprov/prov/entity/test_knowledge_cutoff-py> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-25-knowledge-cutoff-90-as-written> ;
+    aiprov:contentHash "sha256:c3532ddeb454f4c590331ee58b23aeabcff1938163c75a42eae3ab944a750a3f" ;
+    aiprov:filePath "tests/test_knowledge_cutoff.py" ;
+    aiprov:gitCommit "1703b9f",
+        "bd8cf15" .
 
 <https://w3id.org/aiprov/prov/entity/test_merge-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
