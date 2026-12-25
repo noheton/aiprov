@@ -8,6 +8,7 @@
 - Fix (issue 81): `provlog` writes `provenance.ttl` in a content-independent order. rdflib ordered subjects by how often a node is referenced as an object, so one `log` could move unchanged blocks and make stacked branches conflict with no content change. Subjects are now ordered by IRI (blank nodes last); predicates and objects were already sorted. The graph is unchanged (isomorphic). **Migration:** the first write after upgrading re-orders the existing file once, so take it as one dedicated, content-free commit (run any write, or `provlog validate` followed by a no-op log, and check with an isomorphism comparison that no triple changed). A wrapper that hashes the file bytes or diffs it must re-baseline at that commit; after it, one `log` adds only the new node's lines. No schema change.
 
 ## 0.3.0 — 2026-12-21
+Archived on Zenodo: 10.5281/zenodo.25626353 (concept 10.5281/zenodo.23651333).
 The schema reaches 0.3.0 (SCHEMA_VERSION since the 0.2.0 cut): the open proposals of the 0.2.0 plan land as
 additive changes, and one breaking change consolidates the human-only rungs. Additive changes keep older
 graphs validating; the breaking one and the upgrade path are named first.
