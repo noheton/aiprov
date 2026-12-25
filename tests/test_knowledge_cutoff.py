@@ -24,7 +24,9 @@ def register(tmp_path, cutoff):
 
 
 def cutoff_of(tmp_path):
+    import rdflib
     g = Graph()
+    rdflib.NORMALIZE_LITERALS = False  # read the file as written; the test process must not normalise either
     g.parse(tmp_path / "provenance.ttl", format="turtle")
     return list(g.objects(AGENT, AIPROV.knowledgeCutoff))
 
@@ -99,3 +101,16 @@ def test_migrate_leaves_a_junk_literal_alone(tmp_path):
     assert run(["migrate"], tmp_path).returncode == 0
     (lit,) = cutoff_of(tmp_path)
     assert lit == Literal("junk", datatype=XSD.date)
+
+
+def test_merge_keeps_a_legacy_month_as_written(tmp_path):
+    """A shard parsed for merge must not turn "2026-06"^^xsd:date into "2026-06-01" (invented day, unequal literal)."""
+    import shutil
+    main = tmp_path / "main"; main.mkdir()
+    with_raw_cutoff(main, "2026-06", XSD.date)
+    shard = tmp_path / "shard"; shard.mkdir()
+    shutil.copy(main / "provenance.ttl", shard / "provenance.ttl")
+    assert run(["log", "--activity", "s1", "--agent", "m1"], shard).returncode == 0
+    m = run(["merge", "--from", str(shard / "provenance.ttl")], main)
+    assert m.returncode == 0, m.stdout + m.stderr
+    assert sorted(str(x) for x in cutoff_of(main)) == ["2026-06"]

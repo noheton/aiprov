@@ -70,18 +70,27 @@ def ns(base: str, kind: str) -> Namespace:
     return Namespace(f"{base}{kind}/")
 
 
+def _parse_as_written(g: Graph, source=None, data: "str | None" = None) -> Graph:
+    """Parse turtle into g keeping literals as written (issue 90). On some Python versions rdflib would turn the
+    ill-typed "2026-06"^^xsd:date into "2026-06-01" while parsing: that hides it from validate and migrate, invents
+    a day, and makes the same literal in graph and shard unequal. Every read of a user graph goes through here."""
+    import rdflib
+    saved = rdflib.NORMALIZE_LITERALS
+    rdflib.NORMALIZE_LITERALS = False
+    try:
+        if data is not None:
+            g.parse(data=data, format="turtle")
+        else:
+            g.parse(source, format="turtle")
+    finally:
+        rdflib.NORMALIZE_LITERALS = saved
+    return g
+
+
 def load() -> Graph:
     g = Graph()
     if GRAPH.exists():
-        # Keep literals as written (issue 90): on some Python versions rdflib would turn the ill-typed
-        # "2026-06"^^xsd:date into "2026-06-01" while parsing, which hides it from validate and migrate.
-        import rdflib
-        saved = rdflib.NORMALIZE_LITERALS
-        rdflib.NORMALIZE_LITERALS = False
-        try:
-            g.parse(GRAPH, format="turtle")
-        finally:
-            rdflib.NORMALIZE_LITERALS = saved
+        _parse_as_written(g, GRAPH)
     for p, u in [("aiprov", AIPROV), ("prov", PROV), ("dcterms", DCT), ("foaf", FOAF),
              ("rdfs", RDFS)]:
         g.bind(p, u)
@@ -1480,7 +1489,7 @@ def upgrade_in_memory(g: Graph) -> Graph:
 
 def _vocabulary(base: str) -> Graph:
     v = Graph()
-    v.parse(data=SCHEMA.read_text(encoding="utf-8").replace("https://example.org/prov/", base), format="turtle")
+    _parse_as_written(v, data=SCHEMA.read_text(encoding="utf-8").replace("https://example.org/prov/", base))
     return v
 
 
@@ -2812,7 +2821,7 @@ def cmd_merge(a) -> None:
     merged, rejected = [], []
     for path in a.from_:
         try:
-            shard = Graph(); shard.parse(path, format="turtle")
+            shard = _parse_as_written(Graph(), path)
         except Exception as e:  # noqa: BLE001 - any unreadable file is a rejected shard, not a crash
             rejected.append((path, f"unreadable shard ({type(e).__name__})")); continue
         new = [t for t in shard if t not in g]
@@ -2870,7 +2879,7 @@ def cmd_extract(a) -> None:
     import collections
     from rdflib import URIRef
     src = pathlib.Path(a.graph) if a.graph else GRAPH
-    g = Graph(); g.parse(src, format="turtle")
+    g = _parse_as_written(Graph(), src)
     both = (AIPROV, FAIR2R)
     seeds = set()
     for t in a.seed_types:
