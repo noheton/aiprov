@@ -95,7 +95,8 @@ aiprov:provider         a owl:DatatypeProperty ; rdfs:range xsd:string ;
 aiprov:endpoint         a owl:DatatypeProperty ; rdfs:range xsd:anyURI ;
     rdfs:comment "API endpoint or gateway URL through which the model was reached."@en .
 aiprov:contextWindow    a owl:DatatypeProperty ; rdfs:range xsd:integer .
-aiprov:knowledgeCutoff  a owl:DatatypeProperty ; rdfs:range xsd:date .
+aiprov:knowledgeCutoff  a owl:DatatypeProperty ; rdfs:range rdfs:Literal ;
+    rdfs:comment "Knowledge cutoff as the model card gives it: xsd:date (YYYY-MM-DD) or xsd:gYearMonth (YYYY-MM); the precision is not widened."@en .
 
 # Human-agent attributes
 aiprov:orcid            a owl:DatatypeProperty ; rdfs:domain aiprov:HumanAgent ;

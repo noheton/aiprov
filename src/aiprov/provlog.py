@@ -70,10 +70,27 @@ def ns(base: str, kind: str) -> Namespace:
     return Namespace(f"{base}{kind}/")
 
 
+def _parse_as_written(g: Graph, source=None, data: "str | None" = None) -> Graph:
+    """Parse turtle into g keeping literals as written (issue 90). On some Python versions rdflib would turn the
+    ill-typed "2026-06"^^xsd:date into "2026-06-01" while parsing: that hides it from validate and migrate, invents
+    a day, and makes the same literal in graph and shard unequal. Every read of a user graph goes through here."""
+    import rdflib
+    saved = rdflib.NORMALIZE_LITERALS
+    rdflib.NORMALIZE_LITERALS = False
+    try:
+        if data is not None:
+            g.parse(data=data, format="turtle")
+        else:
+            g.parse(source, format="turtle")
+    finally:
+        rdflib.NORMALIZE_LITERALS = saved
+    return g
+
+
 def load() -> Graph:
     g = Graph()
     if GRAPH.exists():
-        g.parse(GRAPH, format="turtle")
+        _parse_as_written(g, GRAPH)
     for p, u in [("aiprov", AIPROV), ("prov", PROV), ("dcterms", DCT), ("foaf", FOAF),
              ("rdfs", RDFS)]:
         g.bind(p, u)
@@ -132,6 +149,32 @@ def cmd_init(a) -> None:
     print(f"Seeded {GRAPH} ({len(g)} triples, base {a.base}, schema {SCHEMA_VERSION})")
 
 
+_CUTOFF_MONTH = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
+_CUTOFF_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _cutoff_valid(lexical: str, datatype) -> bool:
+    """Is `lexical` a well-formed value of datatype (xsd:date or xsd:gYearMonth)? (issue 90)"""
+    if datatype == XSD.gYearMonth:
+        return bool(_CUTOFF_MONTH.fullmatch(lexical))
+    if datatype == XSD.date and _CUTOFF_DAY.fullmatch(lexical):
+        try:
+            datetime.date.fromisoformat(lexical)
+        except ValueError:
+            return False
+        return True
+    return False
+
+
+def _cutoff_literal(v: str) -> "Literal | None":
+    """knowledgeCutoff as the model card gives it: YYYY-MM-DD -> xsd:date, YYYY-MM -> xsd:gYearMonth, else None."""
+    if _cutoff_valid(v, XSD.gYearMonth):
+        return Literal(v, datatype=XSD.gYearMonth)
+    if _cutoff_valid(v, XSD.date):
+        return Literal(v, datatype=XSD.date)
+    return None
+
+
 def cmd_agent(a) -> None:
     g = load()
     s = ns(a.base, "agent")[a.id]
@@ -160,6 +203,11 @@ def cmd_agent(a) -> None:
     if a.type == "ai" and (s, RDF.type, AIPROV.HumanAgent) in g:
         sys.exit(f"REFUSED: agent:{a.id} is registered as a person and cannot also be an AI agent")
     newly_human = a.type == "human" and (s, RDF.type, AIPROV.HumanAgent) not in g
+    cutoff = None
+    if getattr(a, "knowledge_cutoff", None) is not None:  # issue 90: refuse before anything is written
+        cutoff = _cutoff_literal(a.knowledge_cutoff)
+        if cutoff is None:
+            sys.exit(f"REFUSED: --knowledge-cutoff '{a.knowledge_cutoff}' is neither YYYY-MM-DD nor YYYY-MM")
     g.add((s, RDF.type, cls))
     if newly_human:  # write-once: a repeated registration keeps the first trace
         by = getattr(a, "by", None) or os.environ.get("PROV_ACTOR")
@@ -172,12 +220,13 @@ def cmd_agent(a) -> None:
         ("model", AIPROV.model, XSD.string), ("model_version", AIPROV.modelVersion, XSD.string),
         ("provider", AIPROV.provider, XSD.string), ("endpoint", AIPROV.endpoint, XSD.anyURI),
         ("context_window", AIPROV.contextWindow, XSD.integer),
-        ("knowledge_cutoff", AIPROV.knowledgeCutoff, XSD.date),
         ("orcid", AIPROV.orcid, XSD.anyURI), ("affiliation", AIPROV.affiliation, XSD.string),
     ]:
         v = getattr(a, key, None)
         if v is not None:
             g.add((s, prop, Literal(v, datatype=dt)))
+    if cutoff is not None:
+        g.add((s, AIPROV.knowledgeCutoff, cutoff))
     if a.type == "role":
         g.add((s, AIPROV.role, Literal(a.role)))
     if getattr(a, "acted_on_behalf_of", None):
@@ -1440,7 +1489,7 @@ def upgrade_in_memory(g: Graph) -> Graph:
 
 def _vocabulary(base: str) -> Graph:
     v = Graph()
-    v.parse(data=SCHEMA.read_text(encoding="utf-8").replace("https://example.org/prov/", base), format="turtle")
+    _parse_as_written(v, data=SCHEMA.read_text(encoding="utf-8").replace("https://example.org/prov/", base))
     return v
 
 
@@ -1493,6 +1542,21 @@ def _version_line() -> str:
     return f"provlog version {_tool_version()} commit {_tool_commit()}"
 
 
+def _retype_cutoffs(g: Graph) -> int:
+    """issue 90: `"YYYY-MM"^^xsd:date` -> `"YYYY-MM"^^xsd:gYearMonth` (same lexical value). Other values stay as they
+    are. Where a month is typed gYearMonth afterwards, the property's old range xsd:date goes, so the refreshed
+    vocabulary (range rdfs:Literal) does not sit beside a range that contradicts the data."""
+    n = 0
+    for s_, o_ in list(g.subject_objects(AIPROV.knowledgeCutoff)):
+        if isinstance(o_, Literal) and o_.datatype == XSD.date and _cutoff_valid(str(o_), XSD.gYearMonth):
+            g.remove((s_, AIPROV.knowledgeCutoff, o_))
+            g.add((s_, AIPROV.knowledgeCutoff, Literal(str(o_), datatype=XSD.gYearMonth)))
+            n += 1
+    if any(isinstance(o_, Literal) and o_.datatype == XSD.gYearMonth for o_ in g.objects(None, AIPROV.knowledgeCutoff)):
+        g.remove((AIPROV.knowledgeCutoff, RDFS.range, XSD.date))
+    return n
+
+
 def cmd_migrate(a) -> None:
     if not GRAPH.exists():
         sys.exit("no provenance.ttl in this directory; nothing to migrate")
@@ -1509,6 +1573,7 @@ def cmd_migrate(a) -> None:
     started = now()
     before = set(g)
     deprecated = apply_steps(g, frm, to)
+    _retype_cutoffs(g)  # issue 90: independent of the schema version, a month typed xsd:date is retyped
     if to == SCHEMA_VERSION:  # add vocabulary terms that are missing; a term already there is never touched
         for t in _vocabulary(a.base):
             g.add(t)
@@ -1666,6 +1731,23 @@ def validate_graph(g: Graph) -> int:
             badomit.append((n_,))
     print(f"[{'FAIL' if badomit else ' OK '}] omitted counts that are not a non-negative integer: {len(badomit)}")
     fail += len(badomit)
+    # knowledgeCutoff (issue 90): xsd:date or xsd:gYearMonth, well-formed. A month typed xsd:date is what older
+    # provlog wrote; it is no valid xsd:date, but the value is unambiguous, so WARN and let `migrate` retype it.
+    badcut, legacycut = [], []
+    for n_, v_ in sorted(g.subject_objects(AIPROV.knowledgeCutoff), key=lambda t: (str(t[0]), str(t[1]))):
+        lex_ = str(v_)
+        if not isinstance(v_, Literal) or not _cutoff_valid(lex_, v_.datatype):
+            if isinstance(v_, Literal) and v_.datatype == XSD.date and _cutoff_valid(lex_, XSD.gYearMonth):
+                legacycut.append((f"{n_}: \"{lex_}\"^^xsd:date is a month typed as a date",))
+            else:
+                badcut.append((f"{n_}: invalid knowledgeCutoff {v_.n3() if hasattr(v_, 'n3') else v_}",))
+    print(f"[{'FAIL' if badcut else ' OK '}] aiprov:knowledgeCutoff literals that are not a valid xsd:date or xsd:gYearMonth: {len(badcut)}")
+    fail += len(badcut)
+    for row in badcut:
+        print("   ↳", row[0])
+    print(f"[{'WARN' if legacycut else ' OK '}] aiprov:knowledgeCutoff months typed xsd:date (run `provlog migrate`): {len(legacycut)}")
+    for row in legacycut:
+        print("   ↳", row[0])
     # Refusals (issues 22, 71): a refusal names a step and one of the listed kinds, the agent whose request was
     # refused or the gate that refused it, and it carries a rung only where a human-only rung was refused. A refusal
     # without a kind was written before the kinds existed: it is read as human-only-rung, which is what it was.
@@ -2739,7 +2821,7 @@ def cmd_merge(a) -> None:
     merged, rejected = [], []
     for path in a.from_:
         try:
-            shard = Graph(); shard.parse(path, format="turtle")
+            shard = _parse_as_written(Graph(), path)
         except Exception as e:  # noqa: BLE001 - any unreadable file is a rejected shard, not a crash
             rejected.append((path, f"unreadable shard ({type(e).__name__})")); continue
         new = [t for t in shard if t not in g]
@@ -2797,7 +2879,7 @@ def cmd_extract(a) -> None:
     import collections
     from rdflib import URIRef
     src = pathlib.Path(a.graph) if a.graph else GRAPH
-    g = Graph(); g.parse(src, format="turtle")
+    g = _parse_as_written(Graph(), src)
     both = (AIPROV, FAIR2R)
     seeds = set()
     for t in a.seed_types:
@@ -2861,7 +2943,8 @@ def main() -> None:
     s.add_argument("--id", required=True); s.add_argument("--type", choices=["ai", "human", "tool", "role"], required=True)
     for f in ["name", "model", "model_version", "provider", "endpoint", "context_window",
               "knowledge_cutoff", "orcid", "affiliation"]:
-        s.add_argument("--" + f.replace("_", "-"), dest=f)
+        s.add_argument("--" + f.replace("_", "-"), dest=f,
+                       help="YYYY-MM-DD (xsd:date) or YYYY-MM (xsd:gYearMonth), as the model card gives it" if f == "knowledge_cutoff" else None)
     s.add_argument("--acted-on-behalf-of", dest="acted_on_behalf_of",
                    help="agent id this agent acts for (prov:actedOnBehalfOf), e.g. orchestrator")
     s.add_argument("--by", help="agent id that registers a person (default: $PROV_ACTOR); recorded as aiprov:registeredBy")
