@@ -462,6 +462,13 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:recordedAtTime "2026-12-25T10:19:49.971209+01:00"^^xsd:dateTime ;
     aiprov:sessionId "thesis-agent-zenodo-94"^^xsd:string .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-published-record-94> a aiprov:Repair ;
+    rdfs:label "Zenodo uploader: a published record in the deposition draft list no longer blocks a release (issue 94)"@en ;
+    prov:endedAtTime "2026-12-25T10:43:35.675384+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-25T10:43:35.675516+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-zenodo-94-fix"^^xsd:string .
+
 <https://w3id.org/aiprov/prov/activity/adopt-aiprov> a aiprov:Build ;
     rdfs:label "The repository adopts its own method: agent rules, PR template with AI block, CI job and test validating its graph"@en ;
     prov:endedAtTime "2026-10-23T22:52:31.750188+02:00"^^xsd:dateTime ;
@@ -806,6 +813,18 @@ agent:florian-krebs a aiprov:HumanAgent ;
     rdfs:label "A local dry run for v0.3.0 without a token prints commit b4f734a135b2, file aiprov-0.3.0.zip, version 0.3.0, publication date 2026-12-21 and sends nothing; the read-only online dry run finds 0.3.0 absent under concept 23651333 and would branch from record 23651340."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/c-zenodo-94-listing-doc> a aiprov:Claim ;
+    rdfs:label "The Zenodo documentation (read 2026-12-25 via Context7) defines state done as published and inprogress as editable and says status accepts draft or published, but does not say whether status=draft excludes published records; that the real listing returns them was inferred from the failed run, and whether record 0.2.0 has an open edit is not known."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-published-record-94> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-zenodo-94-listing-fix> a aiprov:Claim ;
+    rdfs:label "Against the fake that now returns submitted entries in the draft list, a published record (submitted, state done, id among the public versions) is skipped and not deleted, while an open edit (state inprogress), an unknown submitted entry and a foreign draft still stop the run with no write request; the first two new tests fail on the old code; 21 tests in the file and the full suite of 214 pass."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-published-record-94> ;
     aiprov:verificationState verif:ai-confirmed .
 
 <https://w3id.org/aiprov/prov/claim/c-zenodo-94-rerun> a aiprov:Claim ;
@@ -1874,10 +1893,13 @@ agent:florian-krebs a aiprov:HumanAgent ;
 
 <https://w3id.org/aiprov/prov/entity/test_zenodo_release-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
-    aiprov:contentHash "sha256:b8bbd0ed6c42bd6e3ebda1ff5ecf7788c65fa87ef5ea09c3140d31078c735280" ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-published-record-94> ;
+    aiprov:contentHash "sha256:875ae219936b05dc81c617031534abe779dc2997ed6c6d7b5712b2ffff08d05c",
+        "sha256:b8bbd0ed6c42bd6e3ebda1ff5ecf7788c65fa87ef5ea09c3140d31078c735280" ;
     aiprov:filePath "tests/test_zenodo_release.py" ;
-    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39" .
+    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39",
+        "ef772dbf2e1deafe224b78391a77b485fb8a66f2" .
 
 <https://w3id.org/aiprov/prov/entity/unregistered-agent-ttl> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5 ;
@@ -1909,10 +1931,13 @@ agent:florian-krebs a aiprov:HumanAgent ;
 
 <https://w3id.org/aiprov/prov/entity/zenodo_release-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
-    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
-    aiprov:contentHash "sha256:38ad9a0a41080a20b5fe5beaded1992fce348b127f64268161f829f2f6271389" ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-published-record-94> ;
+    aiprov:contentHash "sha256:38ad9a0a41080a20b5fe5beaded1992fce348b127f64268161f829f2f6271389",
+        "sha256:6715651418fba2c7e8aa43fac8b609862083d01690de78c2f8a840f84ef70521" ;
     aiprov:filePath "scripts/zenodo_release.py" ;
-    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39" .
+    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39",
+        "ef772dbf2e1deafe224b78391a77b485fb8a66f2" .
 
 <https://w3id.org/aiprov/prov/source/AGENTS-md> a aiprov:Source ;
     aiprov:filePath "AGENTS.md" .
