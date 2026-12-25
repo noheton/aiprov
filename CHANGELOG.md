@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.3.1 — 2026-12-25
+Archived on Zenodo: 10.5281/zenodo.25635741 (concept 10.5281/zenodo.23651333).
 Correction: 15 commits in 0.3.0 and five activities in its provenance graph (2026-12-20 and 2026-12-21) name Claude Sonnet 5.5. Gateway records show that the requests were answered by a substitute model, glm-5.3-flash. The original entries are kept; corrective entries were added.
 
 - Commits of 0.3.0 concerned: adf1002, db64d5d, 9966a22, b323f9e, 41b3638, dfc7d28, 9d57a2d, 5ce973f, 49002a2, 31b4ac5, 0387cfa, dcbd1ac, 1bc67cd, 1644389, cce8e96.
