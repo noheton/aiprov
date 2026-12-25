@@ -53,3 +53,33 @@ def test_new_source_without_state_is_unverified(tmp_path):
     (tmp_path / "copy.txt").write_text("vendored copy")
     assert run(["source", "--id", "new", "--vendor", "copy.txt"], tmp_path).returncode == 0
     assert rung(tmp_path, "new") == "unverified"
+
+
+def _legacy(d, sid, alias):
+    p = d / "provenance.ttl"
+    p.write_text(p.read_text(encoding="utf-8").replace("verification/unverified", f"verification/{alias}"),
+                 encoding="utf-8")
+    assert str(Graph().parse(p, format="turtle").value(URIRef(f"{BASE}source/{sid}"), AIPROV.verificationState)
+               ).endswith(f"/{alias}")
+
+
+def _inproc(monkeypatch, d, args):
+    from aiprov import provlog
+    monkeypatch.chdir(d)
+    monkeypatch.setattr(provlog, "_fetch_doi",
+                        lambda doi: {"title": "T", "year": 2020, "container": "J", "source_api": "mock"})
+    monkeypatch.setattr(sys, "argv", ["provlog", "--base", BASE, *args])
+    provlog.main()
+
+
+def test_legacy_alias_rung_survives_vendor_and_verify(tmp_path, monkeypatch):
+    (tmp_path / "copy.txt").write_text("vendored copy")
+    for alias, canon in (("retrieved", "reference-resolved"), ("human-read", "human-verified")):
+        sid = "s-" + alias
+        assert run(["source", "--id", sid], tmp_path).returncode == 0
+        _legacy(tmp_path, sid, alias)
+        _inproc(monkeypatch, tmp_path, ["source", "--id", sid, "--vendor", "copy.txt"])
+        assert rung(tmp_path, sid) == alias  # --vendor leaves the stored node untouched
+        _inproc(monkeypatch, tmp_path, ["source", "--id", sid, "--doi", "10.1/x", "--verify"])
+        assert rung(tmp_path, sid) == canon  # --verify canonicalizes, never raises, never lowers or raises the rung
+        assert has_vendored(tmp_path, sid)
