@@ -56,6 +56,6 @@ the systems that depend on it.
 
 ## Cite
 Archived on Zenodo. Cite all versions with the concept DOI [10.5281/zenodo.23651333](https://doi.org/10.5281/zenodo.23651333), or a version:
-0.3.0 [10.5281/zenodo.25626353](https://doi.org/10.5281/zenodo.25626353), 0.2.0 [10.5281/zenodo.23651340](https://doi.org/10.5281/zenodo.23651340), 0.1.0 [10.5281/zenodo.23651334](https://doi.org/10.5281/zenodo.23651334). See `CITATION.cff`.
+0.3.1 [10.5281/zenodo.25635741](https://doi.org/10.5281/zenodo.25635741), 0.3.0 [10.5281/zenodo.25626353](https://doi.org/10.5281/zenodo.25626353), 0.2.0 [10.5281/zenodo.23651340](https://doi.org/10.5281/zenodo.23651340), 0.1.0 [10.5281/zenodo.23651334](https://doi.org/10.5281/zenodo.23651334). See `CITATION.cff`.
 
 *AI note: repository scaffolded with AI assistance and logged in its own `provenance.ttl`; reviewed by the author.*
