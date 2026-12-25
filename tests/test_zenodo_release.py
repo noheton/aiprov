@@ -283,3 +283,58 @@ def test_workflow_is_locked_down():
         if m:
             assert "${{" not in m[3], line
             in_run, indent = m[3].strip() in ("|", ">", "|-"), len(m[1]) + (2 if m[2] else 0)
+
+
+def _open_pr_script() -> str:
+    """The shell of the step 'Open the pull request' of job record-doi, as the runner gets it."""
+    lines = (ROOT / ".github" / "workflows" / "zenodo.yml").read_text().splitlines()
+    start = next(i for i, ln in enumerate(lines) if ln.strip() == "- name: Open the pull request") + 2
+    body = []
+    for ln in lines[start:]:
+        if ln.strip() and len(ln) - len(ln.lstrip()) < 10:
+            break
+        body.append(ln[10:])
+    return "\n".join(body)
+
+
+def test_record_doi_rerun_after_failed_pr_creation(tmp_path):
+    """gh pr create fails (setting off) after the branch was pushed; the rerun commits anew from main and must still push."""
+    import shutil
+    remote = tmp_path / "remote.git"
+    seed = tmp_path / "seed"
+    sh = lambda cwd, *a, env=None: subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True, env=env)  # noqa: E501
+    sh(tmp_path, "git", "init", "-q", "--bare", "-b", "main", str(remote))
+    seed.mkdir()
+    for n in ("CITATION.cff", "README.md", "CHANGELOG.md"):
+        shutil.copy(ROOT / n, seed)
+    (seed / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts" / "zenodo_release.py", seed / "scripts")
+    ident = ["-c", "user.name=t", "-c", "user.email=t@example.org"]
+    sh(seed, "git", "init", "-q", "-b", "main")
+    sh(seed, "git", "add", ".")
+    sh(seed, "git", *ident, "commit", "-q", "-m", "seed")
+    sh(seed, "git", "remote", "add", "origin", str(remote))
+    sh(seed, "git", "push", "-q", "origin", "main")
+    stub = tmp_path / "bin"
+    stub.mkdir()
+    (stub / "gh").write_text('#!/bin/sh\n[ "$1 $2" = "pr create" ] && [ -e "$GH_FAIL" ] && exit 1\nexit 0\n')
+    (stub / "gh").chmod(0o755)
+    script = _open_pr_script()
+
+    def run(n: int, fail: bool):
+        work = tmp_path / f"run{n}"
+        sh(tmp_path, "git", "clone", "-q", str(remote), str(work))
+        fail_flag = tmp_path / "fail"
+        fail_flag.write_text("x") if fail else fail_flag.unlink(missing_ok=True)
+        env = {"PATH": f"{stub}:{pathlib.Path(shutil.which('python3')).parent}:/usr/bin:/bin", "HOME": str(tmp_path), "VERSION": "0.3.0", "DOI": "10.5281/zenodo.99999999",
+               "DEFAULT_BRANCH": "main", "GH_FAIL": str(fail_flag),
+               "GIT_AUTHOR_DATE": f"2026-12-25T10:0{n}:00Z", "GIT_COMMITTER_DATE": f"2026-12-25T10:0{n}:00Z"}
+        return work, subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=work, env=env,
+                                    capture_output=True, text=True)
+
+    _, first = run(1, fail=True)
+    assert first.returncode == 1 and "could not be opened" in first.stdout + first.stderr
+    work, second = run(2, fail=False)
+    assert second.returncode == 0, second.stderr
+    head = sh(work, "git", "rev-parse", "HEAD").stdout.strip()
+    assert sh(remote, "git", "rev-parse", "chore/zenodo-doi-0.3.0").stdout.strip() == head
