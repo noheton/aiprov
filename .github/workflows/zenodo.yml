@@ -1,0 +1,103 @@
+name: zenodo
+# Archives a published GitHub release on Zenodo as a new version of the concept record 10.5281/zenodo.23651333
+# (scripts/zenodo_release.py; the Zenodo GitHub integration is not used). Runs when a release is published (prereleases
+# and drafts are skipped) and by hand for an existing tag. A published DOI cannot be withdrawn: the manual run
+# defaults to a dry run, which reads Zenodo anonymously and uploads nothing.
+# Needs the repository secret ZENODO_TOKEN (Zenodo personal access token, scopes deposit:write and deposit:actions).
+# Opening the pull request that records the version DOI needs Settings > Actions > General > "Allow GitHub Actions to
+# create and approve pull requests".
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to archive, e.g. v0.3.0"
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run: show what would be archived, send nothing"
+        required: true
+        default: true
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: zenodo-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    # a prerelease or a draft is never archived (the script checks again from the release data)
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      status: ${{ steps.publish.outputs.status }}
+      version: ${{ steps.publish.outputs.version }}
+      doi: ${{ steps.publish.outputs.doi }}
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag '$TAG' is not a stable release tag (vMAJOR.MINOR.PATCH)"; exit 1; }
+          git rev-parse --verify --quiet "refs/tags/$TAG^{commit}" >/dev/null || { echo "::error::tag $TAG does not exist"; exit 1; }
+          gh release view "$TAG" --json tagName,publishedAt,isPrerelease,isDraft,body > "$RUNNER_TEMP/release.json"
+      - name: Dry run (reads Zenodo anonymously, sends nothing)
+        id: dry
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        run: python3 scripts/zenodo_release.py archive --tag "$TAG" --release-json "$RUNNER_TEMP/release.json"
+      - name: Archive on Zenodo
+        id: publish
+        if: github.event_name == 'release' || !inputs.dry_run
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: python3 scripts/zenodo_release.py archive --tag "$TAG" --release-json "$RUNNER_TEMP/release.json" --yes
+
+  record-doi:
+    # the version DOI goes into CITATION.cff, README.md and CHANGELOG.md through a pull request, never onto main directly
+    needs: archive
+    if: needs.archive.outputs.doi != '' && (github.event_name == 'release' || !inputs.dry_run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      VERSION: ${{ needs.archive.outputs.version }}
+      DOI: ${{ needs.archive.outputs.doi }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Open the pull request
+        run: |
+          python3 scripts/zenodo_release.py record-doi --version "$VERSION" --doi "$DOI"
+          if git diff --quiet; then echo "the version DOI is already recorded"; exit 0; fi
+          branch="chore/zenodo-doi-$VERSION"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            echo "a pull request for $branch is already open"; exit 0
+          fi
+          git switch -c "$branch"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -a -q -m "docs(release): record Zenodo DOI $DOI for $VERSION"
+          git push -q origin "$branch"
+          if ! gh pr create --base "$DEFAULT_BRANCH" --head "$branch" --title "docs(release): record Zenodo DOI for $VERSION" \
+            --body "Records the version DOI $DOI of $VERSION in CITATION.cff, README.md and CHANGELOG.md. Opened by the zenodo workflow after the archive was published and verified."; then
+            echo "::error::Zenodo archived $VERSION ($DOI) but the pull request could not be opened: enable Settings > Actions > General > Allow GitHub Actions to create and approve pull requests, then run this workflow again for $VERSION with dry_run off (it finds the existing version and only redoes this step)."
+            exit 1
+          fi
