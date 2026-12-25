@@ -455,6 +455,13 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasInformedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76> ;
     aiprov:recordedAtTime "2026-12-25T09:57:55.880912+01:00"^^xsd:dateTime .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> a aiprov:AuthoringPass ;
+    rdfs:label "Zenodo archive workflow for published releases (issue 94): uploader script, mocked-API tests, workflow, release steps; rebased onto 6f86f54, content commits f0b8cdf and 9f77b17 replace 8cf2e8a"@en ;
+    prov:endedAtTime "2026-12-25T10:19:49.971115+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-25T10:19:49.971209+01:00"^^xsd:dateTime ;
+    aiprov:sessionId "thesis-agent-zenodo-94"^^xsd:string .
+
 <https://w3id.org/aiprov/prov/activity/adopt-aiprov> a aiprov:Build ;
     rdfs:label "The repository adopts its own method: agent rules, PR template with AI block, CI job and test validating its graph"@en ;
     prov:endedAtTime "2026-10-23T22:52:31.750188+02:00"^^xsd:dateTime ;
@@ -787,6 +794,30 @@ agent:florian-krebs a aiprov:HumanAgent ;
     rdfs:label "source --vendor without --state reset the rung to unverified because cmd_source defaulted the state to unverified and always called _set_state; an existing node now keeps its rung unless --state or --verify is given. Four new tests in tests/test_vendor_keeps_rung.py: two failed on unfixed code, all pass after; a legacy alias rung stays as written under --vendor and is read as its canonical rung under --verify (mocked DOI lookup)."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/c-zenodo-94-api> a aiprov:Claim ;
+    rdfs:label "The upload flow (newversion on the latest record id, latest_draft, bucket PUT, publish, drafts listed with all_versions) follows the Zenodo deposit API documentation read on 2026-12-25 via Context7; it has not been run against the live authenticated API, so token scopes and the draft listing behaviour are unverified."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-zenodo-94-dryrun> a aiprov:Claim ;
+    rdfs:label "A local dry run for v0.3.0 without a token prints commit b4f734a135b2, file aiprov-0.3.0.zip, version 0.3.0, publication date 2026-12-21 and sends nothing; the read-only online dry run finds 0.3.0 absent under concept 23651333 and would branch from record 23651340."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/c-zenodo-94-rerun> a aiprov:Claim ;
+    rdfs:label "Reproduced with a local bare remote: after a failed gh pr create the rerun of the record-doi step was rejected (non-fast-forward); with git push --force of the bot-owned branch the rerun succeeds (regression test test_record_doi_rerun_after_failed_pr_creation, 18 tests in the file pass)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:verificationState verif:ai-confirmed .
+
+<https://w3id.org/aiprov/prov/claim/c-zenodo-94-tests> a aiprov:Claim ;
+    rdfs:label "tests/test_zenodo_release.py: 17 tests against a mocked Zenodo API pass (new version, already published, leftover draft, foreign draft, missing token, API error, checksum mismatch, wrong concept DOI, lost publish answer, dry run, offline, prerelease/draft, unstable tag, rate limit, record-doi idempotence, workflow lockdown); the full suite of 206 tests passes and actionlint reports nothing for zenodo.yml."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
     aiprov:verificationState verif:ai-confirmed .
 
 <https://w3id.org/aiprov/prov/claim/c-zenodo-records> a aiprov:Claim ;
@@ -1841,6 +1872,13 @@ agent:florian-krebs a aiprov:HumanAgent ;
     aiprov:filePath "tests/test_version_commit.py" ;
     aiprov:gitCommit "00c7f1a" .
 
+<https://w3id.org/aiprov/prov/entity/test_zenodo_release-py> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:contentHash "sha256:b8bbd0ed6c42bd6e3ebda1ff5ecf7788c65fa87ef5ea09c3140d31078c735280" ;
+    aiprov:filePath "tests/test_zenodo_release.py" ;
+    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39" .
+
 <https://w3id.org/aiprov/prov/entity/unregistered-agent-ttl> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-opus-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-10-30-fix-21-unregistered-agents> ;
@@ -1861,6 +1899,20 @@ agent:florian-krebs a aiprov:HumanAgent ;
     aiprov:contentHash "sha256:7ac0b1deea39272b19be1cdc2b0a9da432cd8cabf69561cf50e42405f7ea375b" ;
     aiprov:filePath "tests/fixtures/versions/v0.3.0.ttl" ;
     aiprov:gitCommit "dcbd1ac" .
+
+<https://w3id.org/aiprov/prov/entity/zenodo-yml> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:contentHash "sha256:3ec7cd705d7779fcc66089f3c19f52ea4908b7e895290ec43ed609b040abc087" ;
+    aiprov:filePath ".github/workflows/zenodo.yml" ;
+    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39" .
+
+<https://w3id.org/aiprov/prov/entity/zenodo_release-py> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-zenodo-on-release-94> ;
+    aiprov:contentHash "sha256:38ad9a0a41080a20b5fe5beaded1992fce348b127f64268161f829f2f6271389" ;
+    aiprov:filePath "scripts/zenodo_release.py" ;
+    aiprov:gitCommit "9f77b17e6350e4aa7969fec3962748677d27be39" .
 
 <https://w3id.org/aiprov/prov/source/AGENTS-md> a aiprov:Source ;
     aiprov:filePath "AGENTS.md" .
