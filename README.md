@@ -18,7 +18,7 @@ Namespace: `https://w3id.org/aiprov/ns#` · Generalised from
 
 ## Install
 ```bash
-uv add "aiprov @ git+https://github.com/noheton/aiprov@v0.2.0"   # or: pip install git+…@v0.2.0
+uv add "aiprov @ git+https://github.com/noheton/aiprov@v0.3.0"   # or: pip install git+…@v0.3.0
 ```
 
 ## Use
@@ -47,8 +47,10 @@ a graph that sets `--require-checks` demands checks at all.
 `tests/` with a synthetic example graph as fixture.
 
 ## Status
-0.2.0 (2026-10-25) adds multi-agent orchestration, sharded logging and the human-only check in `claim` and
-`source`; 0.1.0 packaged the skill bundle unchanged. The open schema proposals are planned for 0.3.0 (see CHANGELOG).
+0.3.0 (2026-12-21) is the schema release: the open proposals of the 0.2.0 plan land as additive changes, and one
+breaking change merges the human-only rungs into `human-verified`; `provlog migrate` brings older graphs up to date
+(see CHANGELOG for the breaking change and the upgrade path). 0.2.0 (2026-10-25) added multi-agent orchestration,
+sharded logging and the human-only check in `claim` and `source`; 0.1.0 packaged the skill bundle unchanged.
 Releases are archived on Zenodo. Issues and pull requests welcome; the vocabulary is meant to be co-owned by
 the systems that depend on it.
 
