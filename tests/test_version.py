@@ -16,4 +16,4 @@ def test_version_matches_pyproject():
 def test_version_is_a_release_stamp():
     """No pre-release suffix: the constant must not drift back to an rc stamp (0.2.0rc1 shipped once)."""
     assert "rc" not in aiprov.__version__
-    assert aiprov.__version__ == "0.3.0"
+    assert aiprov.__version__ == "0.3.1"

@@ -18,7 +18,7 @@ Namespace: `https://w3id.org/aiprov/ns#` · Generalised from
 
 ## Install
 ```bash
-uv add "aiprov @ git+https://github.com/noheton/aiprov@v0.3.0"   # or: pip install git+…@v0.3.0
+uv add "aiprov @ git+https://github.com/noheton/aiprov@v0.3.1"   # or: pip install git+…@v0.3.1
 ```
 
 ## Use
