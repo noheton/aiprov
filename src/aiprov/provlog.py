@@ -2478,11 +2478,16 @@ def cmd_source(a) -> None:
     g = load()
     s = ns(a.base, "source")[a.id]
     g.add((s, RDF.type, AIPROV.Source))
-    state = canon_rung(a.state) if a.state else "unverified"
+    # issue 76: without --state an existing node keeps its rung (property updates such as --vendor
+    # never change it); only a new node starts at unverified. Nothing here grants a rung.
+    existing = g.value(s, AIPROV.verificationState)
+    keep = not a.state and existing is not None
+    state = rung_name(existing) if keep else (canon_rung(a.state) if a.state else "unverified")
     _require_registered(g, a.base, a.agent)
-    _refuse_human_only(g, a.base, state, a.agent, "source", a.id, getattr(a, "record_refusals", False))
-    if state == "source-vendored":
-        sys.exit("the rung source-vendored is deprecated (issue 10): use --vendor FILE and set the rung by what was checked")
+    if not keep:
+        _refuse_human_only(g, a.base, state, a.agent, "source", a.id, getattr(a, "record_refusals", False))
+        if state == "source-vendored":
+            sys.exit("the rung source-vendored is deprecated (issue 10): use --vendor FILE and set the rung by what was checked")
     meta = None
     if a.verify:
         if not a.doi:
@@ -2512,7 +2517,8 @@ def cmd_source(a) -> None:
             g.add((s, DCT.date, Literal(str(meta["year"]))))
         if meta.get("container"):
             g.add((s, DCT.isPartOf, Literal(meta["container"])))
-    _set_state(g, a.base, s, state)
+    if not keep or a.verify:
+        _set_state(g, a.base, s, state)
     if getattr(a, "vendor", None):
         vp = pathlib.Path(a.vendor)
         if not vp.is_file():
