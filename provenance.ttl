@@ -454,6 +454,13 @@ aiprov:verificationState a owl:ObjectProperty ;
     prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
     aiprov:recordedAtTime "2026-12-25T09:57:56.238903+01:00"^^xsd:dateTime .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-25-served-model-correction-98> a aiprov:AuditPass ;
+    rdfs:label "Correction for 0.3.1 (issue 98): record the served model of the 0.3.0 commits and activities whose trailer or agent names Claude Sonnet 5.5, and of five Opus 5.5 trailers of 2026-12-25; existing entries stay unchanged"@en ;
+    prov:endedAtTime "2026-12-25T17:37:20.929975+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:capturePath aiprov:capturePath-self-report ;
+    aiprov:recordedAtTime "2026-12-25T17:37:20.930092+01:00"^^xsd:dateTime .
+
 <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76> a aiprov:Repair ;
     rdfs:label "Fix issue 76: source without --state keeps the existing rung; regression tests incl. legacy rung aliases; changelog entry (content commits 2948399, 19a0dba)"@en ;
     prov:endedAtTime "2026-12-25T09:57:55.600726+01:00"^^xsd:dateTime ;
@@ -641,6 +648,10 @@ agent:florian-krebs a aiprov:HumanAgent ;
     foaf:name "Florian Krebs" ;
     aiprov:orcid "0000-0001-6033-801X"^^xsd:anyURI .
 
+agent:glm-5-3-flash a aiprov:AIAgent ;
+    foaf:name "glm-5.3-flash (substitute model named by gateway records)" ;
+    aiprov:model "glm-5.3-flash"^^xsd:string .
+
 <https://w3id.org/aiprov/prov/claim/c-adopt-aiprov> a aiprov:Claim ;
     rdfs:label "The repository validates its own provenance graph in CI (job provenance) and by a test, states rules for AI agents in AGENTS.md without internal information, and asks for an AI-assistance block in every pull request."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
@@ -825,6 +836,24 @@ agent:florian-krebs a aiprov:HumanAgent ;
     rdfs:label "A second agent reviewed pull request 19 and found that claim accepted states such as x/human-read and Human-Read, that an agent can register itself as a human and then pass the check, and that a human claim with a human-only state leaves no promotion record. The first is fixed (one lower-case token, tested); the other two are documented in AGENTS.md and CHANGELOG.md, not changed. The suite passed with 32 tests on CPython 3.13; run against the old provlog.py in a scratch copy, 5 of the 8 tests in tests/test_human_steps.py failed and the 3 acceptance and control cases passed."@en ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-served-model-030> a aiprov:Claim ;
+    rdfs:label "Gateway records show that the requests of the sessions behind the activities 2026-12-20-checks-issue-5, 2026-12-21-checks-issue-5-fix, 2026-12-21-checks-answer-step-reconcile, 2026-12-21-rung-consolidation-rebase and 2026-12-21-release-cut-030 were answered by the substitute model glm-5.3-flash, not by Claude Sonnet 5.5, which these activities and their claims name through the agent claude-sonnet-5-5. The records are not part of this repository, so the statement cannot be checked from it."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-served-model-correction-98> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-served-model-030-commits> a aiprov:Claim ;
+    rdfs:label "The commits adf1002, db64d5d, 9966a22, b323f9e, 41b3638, dfc7d28, 9d57a2d, 5ce973f, 49002a2, 31b4ac5, 0387cfa, dcbd1ac, 1bc67cd, 1644389 and cce8e96, all contained in v0.3.0, carry the trailer Co-Authored-By Claude Sonnet 5.5 (checked in the git history); the same gateway records show glm-5.3-flash as the answering model for the sessions that produced them. The trailers and the existing entries are kept as written."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-served-model-correction-98> ;
+    aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-served-model-opus-trailer> a aiprov:Claim ;
+    rdfs:label "The commits 4633ac2, 2948399, 19a0dba, 08ee6ee and 7260ec3 of 2026-12-25 (after v0.3.0) carry the trailer Claude Opus 5.5 (checked in the git history); the gateway records show Claude Sonnet 5.5 as the answering model. This extends the existing claim c-opus-trailer-mismatch, which names four of them and rests on the runtime info of the harness; it adds 7260ec3 and the gateway evidence."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-served-model-correction-98> ;
     aiprov:verificationState verif:unverified .
 
 <https://w3id.org/aiprov/prov/claim/c-vendor-keeps-rung-76> a aiprov:Claim ;
@@ -1092,6 +1121,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-release-cut-030>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-25-served-model-correction-98>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
         <https://w3id.org/aiprov/prov/activity/merge-command>,
@@ -1139,6 +1169,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
         "56c0fcb",
         "5ac6731",
         "5d252c3b1953374fb00804c4ac824a5011aa03ee",
+        "65bcd951234393f6a2f2eb70d7438a1fced447b7",
         "735a10e",
         "7aee5f2a2249761c35630a8887eef1c4245e4b20",
         "9170036",
