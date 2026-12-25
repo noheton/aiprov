@@ -436,6 +436,25 @@ aiprov:verificationState a owl:ObjectProperty ;
     aiprov:recordedAtTime "2026-12-21T07:02:44.732944+01:00"^^xsd:dateTime ;
     aiprov:sessionId "thesis-agent-f5934f98"^^xsd:string .
 
+<https://w3id.org/aiprov/prov/activity/2026-12-25-readme-pin-87> a aiprov:AuthoringPass ;
+    rdfs:label "README install line and status pinned to v0.3.0 (issue 87, PR 91); logged afterwards, the merge carried no graph entry"@en ;
+    prov:endedAtTime "2026-12-25T09:57:56.238821+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-25T09:57:56.238903+01:00"^^xsd:dateTime .
+
+<https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76> a aiprov:Repair ;
+    rdfs:label "Fix issue 76: source without --state keeps the existing rung; regression tests incl. legacy rung aliases; changelog entry (content commits 2948399, 19a0dba)"@en ;
+    prov:endedAtTime "2026-12-25T09:57:55.600726+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    aiprov:recordedAtTime "2026-12-25T09:57:55.600847+01:00"^^xsd:dateTime .
+
+<https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76-tests> a aiprov:Repair ;
+    rdfs:label "Tests for issue 76 (legacy alias edge case) and changelog entry"@en ;
+    prov:endedAtTime "2026-12-25T09:57:55.880841+01:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:claude-sonnet-5-5 ;
+    prov:wasInformedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76> ;
+    aiprov:recordedAtTime "2026-12-25T09:57:55.880912+01:00"^^xsd:dateTime .
+
 <https://w3id.org/aiprov/prov/activity/adopt-aiprov> a aiprov:Build ;
     rdfs:label "The repository adopts its own method: agent rules, PR template with AI block, CI job and test validating its graph"@en ;
     prov:endedAtTime "2026-10-23T22:52:31.750188+02:00"^^xsd:dateTime ;
@@ -763,6 +782,12 @@ agent:florian-krebs a aiprov:HumanAgent ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review> ;
     aiprov:verificationState verif:unverified .
+
+<https://w3id.org/aiprov/prov/claim/c-vendor-keeps-rung-76> a aiprov:Claim ;
+    rdfs:label "source --vendor without --state reset the rung to unverified because cmd_source defaulted the state to unverified and always called _set_state; an existing node now keeps its rung unless --state or --verify is given. Four new tests in tests/test_vendor_keeps_rung.py: two failed on unfixed code, all pass after; a legacy alias rung stays as written under --vendor and is read as its canonical rung under --verify (mocked DOI lookup)."@en ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76> ;
+    aiprov:verificationState verif:ai-confirmed .
 
 <https://w3id.org/aiprov/prov/claim/c-zenodo-records> a aiprov:Claim ;
     rdfs:label "Zenodo holds aiprov 0.1.0 as 10.5281/zenodo.23651334 and 0.2.0 as 10.5281/zenodo.23651340 under the concept DOI 10.5281/zenodo.23651333, open access, MIT; each archived zip has the same md5 as git archive of its tag (513e8a2e for v0.1.0, 3ff23479 for v0.2.0), checked through Zenodo's public records API on 2026-10-25."@en ;
@@ -1093,6 +1118,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
         agent:claude-opus-5-5,
         agent:claude-sonnet-5-5 ;
     prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-25-readme-pin-87>,
         <https://w3id.org/aiprov/prov/activity/demo-page>,
         <https://w3id.org/aiprov/prov/activity/doi-badge-pages>,
         <https://w3id.org/aiprov/prov/activity/logo-salmon-badge>,
@@ -1101,6 +1127,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
         <https://w3id.org/aiprov/prov/activity/zenodo-archive> ;
     aiprov:contentHash "sha256:0195411f21b68b57ca08651c0920fb6e06830782dafb9568257510b814fcddf9",
         "sha256:0856f21fc5927975f0024cebbc729089f26197ca60cb63ea6b30d722b610be2f",
+        "sha256:131267f065c0d2ef80139412097f928c2a320c55fc602533e997fc47159a4e39",
         "sha256:1402fbce3b984aeaea2c34be4f4b5a6975a2fefb9fa147948b09e38eda0cda6c",
         "sha256:256e2f122bfef02e00137d8f6080ac0a1d9de5c4a22bd9ec23a8bcefb807dd7c",
         "sha256:25e295cc77650c5a510075acec05fea25f89caf25587a9c25d0d3d74fbeed352",
@@ -1111,6 +1138,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
     aiprov:gitCommit "11158d7c70ef3b2b1eb5e346cdee41d8418f4b17",
         "35c2351c7624eaed6251e28cae59f40ada4ab0d6",
         "37f514ac979f65d80db66e8415eb01b54e185246",
+        "4633ac2",
         "93238e02cd80e8b026f7c1dc59202393be3e7d61",
         "9557532e45e01627cff1e9121775729bfd530d56",
         "a51b275",
@@ -1457,6 +1485,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-answer-step-reconcile>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-checks-issue-5-fix>,
         <https://w3id.org/aiprov/prov/activity/2026-12-21-rung-consolidation-rebase>,
+        <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76>,
         <https://w3id.org/aiprov/prov/activity/fix-extract-dashboard-import>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps>,
         <https://w3id.org/aiprov/prov/activity/fix-human-only-steps-review>,
@@ -1498,7 +1527,8 @@ agent:florian-krebs a aiprov:HumanAgent ;
         "sha256:e3116fc8cf5f04575722e87acabe2f6c94a29953093ca525745b6093c0e9f3bd",
         "sha256:e6b805d56b0a1630ff2a325afa16a6720643edf0b1447e362e165d51d43a0c75",
         "sha256:eaba3d06f512a97df424a233522944bfe0751eba86e83d0f632fafec08d38ba6",
-        "sha256:f7550aa453f935bab37df94449cdce612785d29ed346b01224ad6475e3758a2f" ;
+        "sha256:f7550aa453f935bab37df94449cdce612785d29ed346b01224ad6475e3758a2f",
+        "sha256:f7acfbfbf42caedee05b06502f0c0ce7c8463cf556679a6494847e24d7fc69c3" ;
     aiprov:filePath "src/aiprov/provlog.py" ;
     aiprov:gitCommit "00c7f1a",
         "04918ce298b60d3286e7f2348b92648f811d2560",
@@ -1507,6 +1537,7 @@ agent:florian-krebs a aiprov:HumanAgent ;
         "1562fed",
         "1dbfda6",
         "1ddf1a3",
+        "2948399",
         "31b4ac5",
         "3a88ea441dea512e278215e48b6ec15bb4c8f88c",
         "545e24ed12f5fdc9ed7840c8880f03fbc34b4429",
@@ -1788,6 +1819,13 @@ agent:florian-krebs a aiprov:HumanAgent ;
     aiprov:filePath "tests/test_validate.py" ;
     aiprov:gitCommit "a51b275",
         "aa04337" .
+
+<https://w3id.org/aiprov/prov/entity/test_vendor_keeps_rung-py> a aiprov:Artefact ;
+    prov:wasAttributedTo agent:claude-sonnet-5-5 ;
+    prov:wasGeneratedBy <https://w3id.org/aiprov/prov/activity/2026-12-25-vendor-keeps-rung-76-tests> ;
+    aiprov:contentHash "sha256:cccef38baf3efe80cd6b01806615c3bc92d1d684ecd12fc07a93f75ee87910c8" ;
+    aiprov:filePath "tests/test_vendor_keeps_rung.py" ;
+    aiprov:gitCommit "19a0dba" .
 
 <https://w3id.org/aiprov/prov/entity/test_vendored_property-py> a aiprov:Artefact ;
     prov:wasAttributedTo agent:claude-sonnet-5-5 ;
