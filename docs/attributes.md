@@ -14,7 +14,7 @@ silently.
 | aiprov:provider | string | `Anthropic`, `local/llama.cpp`, gateway name |
 | aiprov:endpoint | anyURI | API base URL or gateway URL |
 | aiprov:contextWindow | integer | tokens |
-| aiprov:knowledgeCutoff | date | from model card |
+| aiprov:knowledgeCutoff | date or gYearMonth | from model card: `YYYY-MM-DD` as `xsd:date`, `YYYY-MM` as `xsd:gYearMonth`; `agent --knowledge-cutoff` refuses other forms, `validate` fails an invalid literal |
 | aiprov:orcid | anyURI | humans |
 | aiprov:affiliation | string | humans |
 | aiprov:role | string | role stand-ins only (`--type role --role R`): the role the agent stands for, e.g. `requester`. A stand-in carries no other agent attribute and can never grant a human-only rung |
